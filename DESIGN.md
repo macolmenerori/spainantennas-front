@@ -1,0 +1,436 @@
+# SpainAntennas — Design System
+
+This document describes the visual theme of **SpainAntennas**, a React web app that shows radio, TV and DAB antennas in Spain on an interactive Mapbox map. It is the single source of truth for the app's look. Any agent or developer building UI for this app should follow it exactly. Where this document is silent, choose the most minimal option consistent with the principles below.
+
+---
+
+## 1. Design principles
+
+1. **Plain and minimalist.** Few colors, low contrast between surfaces, no decoration. The map is the content; the UI frames it quietly.
+2. **80s radio-dial lettering.** Wide, squared sans-serif display type (Michroma) and uppercase, widely tracked labels (Saira) evoke the printing on an 80s tuner faceplate. This is the _only_ retro nod: no skeuomorphism, no dial graphics, no frequency ticks, no textures.
+3. **One accent color: blue.** A darker blue in light mode, a lighter blue in dark mode, so it always contrasts with its background. Blue is used sparingly: logo, checked checkboxes, active language, links, the dark-mode switch track, focus rings.
+4. **Soft depth.** Floating elements (navbar, filter card, map controls) are separated by soft shadows, never by hard borders. Borders are used only for hairline dividers and outlined controls.
+5. **Slightly rounded.** Corners are 3–4 px. Never sharp, never pill-shaped (except the theme switch and round markers).
+6. **Two themes, same structure.** Light and dark differ only in token values. Never write theme-specific layout.
+
+---
+
+## 2. Typography
+
+### 2.1 Typefaces
+
+| Role                                                               | Family       | Weights                                   | Source       |
+| ------------------------------------------------------------------ | ------------ | ----------------------------------------- | ------------ |
+| Display: logo wordmark, page titles, section headings, card titles | **Michroma** | 400 only (the family has a single weight) | Google Fonts |
+| UI and body: nav links, labels, buttons, body copy                 | **Saira**    | 300, 400, 500, 600, 700                   | Google Fonts |
+
+Fallback stack:
+
+```css
+--font-display: "Michroma", "Saira", system-ui, sans-serif;
+--font-body: "Saira", system-ui, -apple-system, "Segoe UI", sans-serif;
+```
+
+Loading (in `index.html`):
+
+```html
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link
+  href="https://fonts.googleapis.com/css2?family=Michroma&family=Saira:wght@300;400;500;600;700&display=swap"
+  rel="stylesheet"
+/>
+```
+
+**Important:** Michroma has no bold. Never set `font-weight` other than 400 on Michroma text, and never rely on weight to express state in Michroma. Use Saira when a weight change is needed (e.g. active nav link).
+
+### 2.2 The "dial label" style
+
+The signature text treatment of the app. Use it for nav links, filter options, the language selector and small eyebrows.
+
+```css
+font-family: var(--font-body); /* Saira */
+text-transform: uppercase;
+letter-spacing: 0.16em–0.18em;
+font-size: 12–13px;
+font-weight: 400 (inactive) | 500 (labels) | 600 (active);
+```
+
+Small Michroma captions (e.g. the filter card title) use `font-size: 10px; letter-spacing: 0.22em; text-transform: uppercase;`.
+
+### 2.3 Type scale
+
+| Token             | Family   | Size / line-height | Weight           | Tracking | Case                        | Usage                                         |
+| ----------------- | -------- | ------------------ | ---------------- | -------- | --------------------------- | --------------------------------------------- |
+| `display-lg`      | Michroma | 32px / 1.3         | 400              | 0.01em   | Sentence                    | Page title (About)                            |
+| `display-md`      | Michroma | 16px / 1.4         | 400              | 0.04em   | Sentence                    | Section heading in content pages              |
+| `wordmark`        | Michroma | 15px / 1           | 400              | 0.02em   | As written: `SpainAntennas` | Navbar logo text                              |
+| `caption-display` | Michroma | 10px / 1.4         | 400              | 0.22em   | UPPERCASE                   | Floating card titles ("ANTENNAS")             |
+| `nav`             | Saira    | 13px / 1           | 400 / 600 active | 0.18em   | UPPERCASE                   | Navbar links                                  |
+| `label`           | Saira    | 13px / 1.2         | 500              | 0.16em   | UPPERCASE                   | Filter checkbox labels                        |
+| `control`         | Saira    | 12px / 1           | 400 / 600 active | 0.16em   | UPPERCASE                   | Language selector                             |
+| `eyebrow`         | Saira    | 12px / 1.4         | 500              | 0.22em   | UPPERCASE                   | Small kicker above page titles (accent color) |
+| `body-lg`         | Saira    | 18px / 1.7         | 400              | normal   | Sentence                    | Lead paragraph                                |
+| `body`            | Saira    | 16px / 1.75        | 400              | normal   | Sentence                    | Body paragraphs (muted color)                 |
+| `fine`            | Saira    | 11px / 1.3         | 400              | normal   | Sentence                    | Map attribution, legal                        |
+
+---
+
+## 3. Color
+
+### 3.1 Tokens
+
+All colors are defined as CSS custom properties on `:root` (light) and `[data-theme="dark"]` (dark). Components must only reference tokens, never hex values.
+
+| Token                  | Light     | Dark      | Usage                                                                                                                     |
+| ---------------------- | --------- | --------- | ------------------------------------------------------------------------------------------------------------------------- |
+| `--color-bg`           | `#FFFFFF` | `#1E2A3A` | App/page background. Dark is a **grayish slate blue**, never pure black or near-black.                                    |
+| `--color-surface`      | `#FFFFFF` | `#253346` | Navbar, floating cards, map controls. In dark mode it is one step lighter than the background.                            |
+| `--color-surface-2`    | `#F2F4F7` | `#2D3C51` | Subtle fills: selected segment in the language selector, hover fills.                                                     |
+| `--color-text`         | `#1B2330` | `#E6EBF2` | Primary text, active nav link, icons in controls.                                                                         |
+| `--color-text-muted`   | `#5E6978` | `#9DABBD` | Secondary text, inactive nav links, body paragraphs, captions, attribution.                                               |
+| `--color-border`       | `#DCE1E8` | `#3A4A60` | Hairline dividers, outlined controls (language selector).                                                                 |
+| `--color-check-border` | `#9AA4B2` | `#6E7E94` | Border of unchecked checkboxes.                                                                                           |
+| `--color-accent`       | `#1D4ED8` | `#7AA7FF` | **Primary blue.** Logo, checked checkbox fill, active language text, links, eyebrows, focus ring, dark-mode switch track. |
+| `--color-on-accent`    | `#FFFFFF` | `#0F1E38` | Content drawn on top of the accent (checkbox tick).                                                                       |
+| `--color-switch-track` | `#DCE1E8` | `#7AA7FF` | Theme switch track (off = light theme, on = dark theme).                                                                  |
+| `--color-switch-knob`  | `#FFFFFF` | `#1E2A3A` | Theme switch knob.                                                                                                        |
+| `--color-marker-ring`  | `#FFFFFF` | `#1E2A3A` | 2px ring around map markers so they separate from the map.                                                                |
+
+The accent is a **pure blue** (hue ≈ 220–225°), neither cyan-leaning nor violet-leaning. Do not introduce additional accent colors.
+
+### 3.2 Antenna type colors
+
+Antenna types are color-coded. These colors appear **only** in map markers and in the small dot next to each filter option, never in general UI chrome.
+
+| Type          | Token           | Light              | Dark      |
+| ------------- | --------------- | ------------------ | --------- |
+| Radio (FM/AM) | `--color-radio` | `#D4A106` (yellow) | `#F2C94C` |
+| TV            | `--color-tv`    | `#1E9E5A` (green)  | `#4CC38A` |
+| DAB           | `--color-dab`   | `#3B6FF0` (blue)   | `#7AA7FF` |
+
+### 3.3 Map placeholder / map palette
+
+The real map uses Mapbox's built-in styles, matched to the theme:
+
+- Light theme → `mapbox://styles/mapbox/light-v11`
+- Dark theme → `mapbox://styles/mapbox/dark-v11`
+
+Switch the map style together with the app theme. If customizing those styles (optional), aim for these muted values so the map stays quieter than the markers:
+
+| Element      | Light                                     | Dark      |
+| ------------ | ----------------------------------------- | --------- |
+| Water        | `#D9E3EE`                                 | `#16202D` |
+| Land         | `#F2F4F6`                                 | `#212E3E` |
+| Major roads  | `#FFFFFF`                                 | `#2E3D52` |
+| Minor roads  | `#E3E7EC`                                 | `#283647` |
+| Place labels | `#7A8494`, Saira-like, uppercase, tracked | `#7E8CA0` |
+
+### 3.4 CSS
+
+```css
+:root {
+  --color-bg: #ffffff;
+  --color-surface: #ffffff;
+  --color-surface-2: #f2f4f7;
+  --color-text: #1b2330;
+  --color-text-muted: #5e6978;
+  --color-border: #dce1e8;
+  --color-check-border: #9aa4b2;
+  --color-accent: #1d4ed8;
+  --color-on-accent: #ffffff;
+  --color-switch-track: #dce1e8;
+  --color-switch-knob: #ffffff;
+  --color-marker-ring: #ffffff;
+  --color-radio: #d4a106;
+  --color-tv: #1e9e5a;
+  --color-dab: #3b6ff0;
+  --shadow-float:
+    0 1px 2px rgba(16, 24, 40, 0.06), 0 4px 14px rgba(16, 24, 40, 0.07);
+  color-scheme: light;
+}
+
+[data-theme="dark"] {
+  --color-bg: #1e2a3a;
+  --color-surface: #253346;
+  --color-surface-2: #2d3c51;
+  --color-text: #e6ebf2;
+  --color-text-muted: #9dabbd;
+  --color-border: #3a4a60;
+  --color-check-border: #6e7e94;
+  --color-accent: #7aa7ff;
+  --color-on-accent: #0f1e38;
+  --color-switch-track: #7aa7ff;
+  --color-switch-knob: #1e2a3a;
+  --color-marker-ring: #1e2a3a;
+  --color-radio: #f2c94c;
+  --color-tv: #4cc38a;
+  --color-dab: #7aa7ff;
+  --shadow-float:
+    0 1px 2px rgba(5, 10, 20, 0.3), 0 6px 18px rgba(5, 10, 20, 0.28);
+  color-scheme: dark;
+}
+```
+
+Set `data-theme` on `<html>`. Default to the user's `prefers-color-scheme`, then persist their manual choice in `localStorage`.
+
+---
+
+## 4. Spacing, radius, elevation, motion
+
+### 4.1 Spacing
+
+4px base grid. Allowed values: `2, 4, 8, 12, 16, 20, 24, 28, 32, 44, 48, 64, 80, 96` px.
+
+Key spacings used:
+
+- Navbar horizontal padding: **24px**
+- Gap between logo block and nav links: **44px**
+- Gap between nav links: **28px**
+- Gap between right-side controls (switch, language): **20px**
+- Floating elements' offset from map edges: **16px**
+- Card padding: **16px** (bottom 10px in the filter card, because rows already have vertical air)
+
+### 4.2 Radius
+
+| Token           | Value        | Usage                                                     |
+| --------------- | ------------ | --------------------------------------------------------- |
+| `--radius-sm`   | 3px          | Checkboxes, selected segment inside the language selector |
+| `--radius-md`   | 4px          | Cards, map controls, language selector container, buttons |
+| `--radius-full` | 9999px / 50% | Theme switch track & knob, map markers, color dots        |
+
+### 4.3 Elevation
+
+There is **one** shadow token, `--shadow-float` (values in §3.4). It is used by every element that sits above the map or content: navbar, filter card, zoom controls. Do not create stronger shadows, and do not combine shadows with borders on the same element.
+
+Z-order: map (0) → markers (1) → floating cards/controls (2) → navbar (3) → popovers/menus (10+).
+
+### 4.4 Motion
+
+Subtle and fast. Use `150ms` for color changes (hover, checkbox) and `200ms` for the theme cross-fade (`background`, `color`) and the switch knob slide. Easing: `ease` / `ease-out`. No bouncing, no scaling effects. Respect `prefers-reduced-motion: reduce` by removing transitions.
+
+---
+
+## 5. Layout
+
+```
+┌──────────────────────────────────────────────────────────────────────┐
+│ [logo] SpainAntennas    MAP   ABOUT              (◐ switch)  [ES|EN] │  navbar, 64px
+├──────────────────────────────────────────────────────────────────────┤
+│ ┌──────────────┐                                                     │
+│ │ ANTENNAS     │                                                     │
+│ │ ☑ RADIO    ● │                                                     │
+│ │ ☑ TV       ● │            full-bleed Mapbox map                    │
+│ │ ☑ DAB      ● │                                                     │
+│ └──────────────┘                                              ┌───┐  │
+│                                                               │ + │  │
+│                                                               │ − │  │
+│ © Mapbox © OpenStreetMap                                      └───┘  │
+└──────────────────────────────────────────────────────────────────────┘
+```
+
+- The app is `height: 100vh` (prefer `100dvh`), a flex column: navbar (fixed 64px, `flex: none`) + main (`flex: 1`).
+- **Map page** (route `/`, default): the map fills all space below the navbar edge to edge. No page padding, no footer.
+- **About page** (route `/about`): `--color-bg` background, scrollable, content in a centered column `max-width: 720px`, padding `80px 24px 96px`.
+
+### 5.1 Responsive
+
+- Below ~640px the navbar wraps: logo + links on one row, controls on the next, or move nav links into a compact menu; keep all controls ≥ 44px touch height.
+- The filter card stays top-left at 16px; it may collapse to a single button that opens it on very small screens.
+- About column keeps 24px side padding.
+
+---
+
+## 6. Components
+
+### 6.1 Navbar
+
+- Height **64px**, background `--color-surface`, `box-shadow: var(--shadow-float)`, no bottom border.
+- Left: logo mark + wordmark, then nav links. Right: theme switch, language selector.
+- `display: flex; align-items: center; justify-content: space-between;`
+
+### 6.2 Logo
+
+An outline antenna mast emitting two pairs of radio-wave arcs, drawn in `--color-accent`, 28×28, stroke 1.75, round caps/joins. Followed by the wordmark **SpainAntennas** in Michroma 15px, `--color-text`, gap 12px.
+
+```html
+<svg
+  width="28"
+  height="28"
+  viewBox="0 0 28 28"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.75"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+  aria-hidden="true"
+>
+  <circle cx="14" cy="10" r="1.75" />
+  <path d="M14 12 L9 25 M14 12 L19 25 M10.6 21 H17.4" />
+  <path d="M9.5 5.5 a6.5 6.5 0 0 0 0 9" />
+  <path d="M18.5 5.5 a6.5 6.5 0 0 1 0 9" />
+  <path d="M6.3 2.8 a10.5 10.5 0 0 0 0 14.4" />
+  <path d="M21.7 2.8 a10.5 10.5 0 0 1 0 14.4" />
+</svg>
+```
+
+(Set `color: var(--color-accent)` on the svg.) The logo block links to `/`.
+
+### 6.3 Nav links
+
+- Dial-label style: Saira 13px, uppercase, `letter-spacing: 0.18em`, height 44px (touch target), no underline, no background.
+- **Inactive:** weight 400, `--color-text-muted`.
+- **Hover:** color → `--color-text` (150ms).
+- **Active (current route):** weight **600**, `--color-text`. Set `aria-current="page"`.
+- State is expressed by weight + color only. No underlines, pills or accent color on nav links.
+- Labels: EN `Map`, `About` · ES `Mapa`, `Acerca de` (rendered uppercase via CSS).
+
+### 6.4 Theme switch
+
+- A `<button role="switch" aria-checked aria-label="Dark mode">`, 44px tall hit area.
+- Track: 48×26px, radius full, `--color-switch-track` (gray in light, accent blue in dark).
+- Knob: 20×20px circle, 3px inset, `--color-switch-knob`, `box-shadow: 0 1px 3px rgba(0,0,0,.25)`. Left at 3px (light) → 25px (dark), 200ms slide.
+- Inside the knob, a 12px outline icon, stroke 2.25: **sun** in `--color-text-muted` when light; **moon** in `--color-accent` when dark.
+
+### 6.5 Language selector
+
+- Segmented control with two options: **ES** and **EN** (`role="group" aria-label="Language"`, each a `<button aria-pressed>`).
+- Container: `1px solid --color-border`, radius 4px, padding 2px.
+- Segment: min-width 40px, height 32px, padding 0 10px, radius 3px, Saira 12px uppercase, `letter-spacing: 0.16em`.
+- **Inactive:** weight 400, `--color-text-muted`, transparent background.
+- **Active:** weight 600, `--color-accent`, background `--color-surface-2`.
+- Order: ES first, then EN. Default language: the browser language if it is Spanish or English, otherwise ES. Persist the user's choice in `localStorage`.
+
+### 6.6 Filter card
+
+- Absolutely positioned over the map: `top: 16px; left: 16px;`, width **200px**.
+- Background `--color-surface`, radius 4px, `--shadow-float`, padding `16px 16px 10px`. No border.
+- Title: `caption-display` style (Michroma 10px, uppercase, 0.22em, `--color-text-muted`), margin-bottom 8px. Text: EN `Antennas` · ES `Antenas`.
+- Rows in this order: **Radio, TV, DAB**. Each row is a `<label>`: flex, `gap: 12px`, `min-height: 36px`, cursor pointer, containing:
+  1. the checkbox (§6.7),
+  2. the label text (`label` style, `--color-text`, `flex: 1`),
+  3. an 8px color dot in the antenna type color, aligned right. The dot fades to `opacity: 0.35` when the type is unchecked.
+- No antenna counts are shown.
+
+### 6.7 Checkbox
+
+Classic square checkbox, custom-drawn on a native `<input type="checkbox">`:
+
+```css
+.checkbox {
+  appearance: none;
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  border: 1.5px solid var(--color-check-border);
+  border-radius: 3px;
+  background: transparent;
+  display: grid;
+  place-content: center;
+  cursor: pointer;
+  transition:
+    background 150ms,
+    border-color 150ms;
+}
+.checkbox:checked {
+  background: var(--color-accent);
+  border-color: var(--color-accent);
+}
+.checkbox:checked::after {
+  content: "";
+  width: 8px;
+  height: 4px;
+  border-left: 2px solid var(--color-on-accent);
+  border-bottom: 2px solid var(--color-on-accent);
+  transform: translateY(-1px) rotate(-45deg);
+}
+.checkbox:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+```
+
+Checkboxes are always accent blue when checked, regardless of antenna type.
+
+### 6.8 Map markers
+
+- 14×14px circle (`border-radius: 50%`), centered on the coordinate (offset −7px).
+- Fill: antenna type color (`--color-radio`, `--color-tv`, `--color-dab`).
+- `border: 2px solid var(--color-marker-ring)`; `box-shadow: 0 1px 4px rgba(0,0,0,.25)`.
+- Hidden when their type is unchecked in the filter.
+- Implement with a Mapbox `circle` layer (preferred for performance: `circle-radius: 5`, `circle-stroke-width: 2`, colors from tokens) or HTML markers with the same look. Clusters, if used, should be neutral circles in `--color-surface` with `--color-text` counts in Saira 600.
+
+### 6.9 Map controls
+
+- Zoom control: bottom-right, `right: 16px; bottom: 32px`. A vertical stack of two 40×40px buttons (+ / −) in one card: `--color-surface`, radius 4px, `--shadow-float`, 1px `--color-border` divider between buttons. Icons: 14px outline, stroke 1.75, `--color-text`.
+- Restyle Mapbox's default `NavigationControl` to match, or build custom controls.
+- Attribution: bottom-left, `fine` style (Saira 11px), `--color-text-muted`, no background box. Keep Mapbox's required attribution and logo.
+
+### 6.10 About page
+
+- Eyebrow `SpainAntennas` (`eyebrow` style, `--color-accent`), margin-bottom 16px.
+- Title (`display-lg`, Michroma 32px, `--color-text`), margin-bottom 32px. EN `About` · ES `Acerca de`.
+- 1px divider in `--color-border`, margin-bottom 32px.
+- Lead paragraph `body-lg` in `--color-text`; further paragraphs `body` in `--color-text-muted`; paragraph spacing 20px.
+- Section headings `display-md` (Michroma 16px), margin `48px 0 16px`.
+- Links: `--color-accent`, underlined, `text-underline-offset: 3px`.
+
+### 6.11 Popups / tooltips (future)
+
+If antenna popups are added, they follow the card recipe: `--color-surface`, radius 4px, `--shadow-float`, padding 12–16px, no border. Title in Saira 600 14px; type shown as a dial label with its color dot; details in Saira 13px `--color-text-muted`.
+
+---
+
+## 7. Iconography
+
+- Outline icons only (e.g. Lucide), stroke 1.75–2.25, round caps and joins.
+- Sizes: 12px (inside switch knob), 14px (map controls), 16–20px (general UI), 28px (logo).
+- Color inherits from text (`currentColor`): `--color-text` or `--color-text-muted`; accent only for the logo and active states.
+- No emoji, no filled or duotone icons.
+
+---
+
+## 8. Internationalization
+
+Supported languages: **ES** and **EN**. All UI strings come from translation files; no hard-coded copy. Keep labels short, as they render uppercase with wide tracking. Set `<html lang>` to the active language.
+
+| Key                 | EN        | ES          |
+| ------------------- | --------- | ----------- |
+| nav.map             | Map       | Mapa        |
+| nav.about           | About     | Acerca de   |
+| filter.title        | Antennas  | Antenas     |
+| filter.radio        | Radio     | Radio       |
+| filter.tv           | TV        | TV          |
+| filter.dab          | DAB       | DAB         |
+| theme.toggle (aria) | Dark mode | Modo oscuro |
+| language (aria)     | Language  | Idioma      |
+
+---
+
+## 9. Accessibility
+
+- Text contrast ≥ 4.5:1 against its background in both themes (the token pairs above satisfy this; check any new pair).
+- All interactive elements are real `<button>`, `<a>`, `<input>`/`<label>` elements with a ≥ 44px hit area (visual size can be smaller).
+- Visible focus: `outline: 2px solid var(--color-accent); outline-offset: 2px` on `:focus-visible`.
+- Icon-only buttons carry `aria-label`; decorative SVGs carry `aria-hidden="true"`.
+- Antenna types are distinguished by label text in the filter, not by color alone.
+
+---
+
+## 10. Do / Don't
+
+**Do**
+
+- Keep the UI quiet: white or slate surfaces, gray text, one blue accent.
+- Use Michroma for the wordmark and headings; Saira uppercase + wide tracking for labels.
+- Use soft shadows to float elements over the map.
+- Use tokens for every color, so both themes work automatically.
+
+**Don't**
+
+- Don't use pure black or near-black in dark mode; the background is slate blue `#1E2A3A`.
+- Don't bold Michroma or use it for body text.
+- Don't add gradients, glows, textures, glassmorphism, skeuomorphic dials, or decorative radio graphics.
+- Don't add colors beyond the tokens; antenna type colors stay on markers and filter dots.
+- Don't use hard borders around floating cards, sharp corners, or pill-shaped buttons.
+- Don't use underlines or pills to mark the active nav link; use weight and color.

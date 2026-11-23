@@ -1,0 +1,10 @@
+/node_modules
+
+/coverage
+
+/dist
+/.react-router
+
+.DS_Store
+.env
+.dccache
