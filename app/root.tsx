@@ -1,6 +1,15 @@
 import React from 'react';
 import { Links, Meta, Outlet, Scripts, ScrollRestoration } from 'react-router';
 
+import { ThemeModeProvider } from '@/ui/ThemeModeProvider';
+
+import '@fontsource/michroma/latin-400.css';
+import '@fontsource/saira/latin-300.css';
+import '@fontsource/saira/latin-400.css';
+import '@fontsource/saira/latin-500.css';
+import '@fontsource/saira/latin-600.css';
+import '@fontsource/saira/latin-700.css';
+
 export function Layout({ children }: { children: React.ReactNode }): React.JSX.Element {
   return (
     <html lang="en">
@@ -20,5 +29,9 @@ export function Layout({ children }: { children: React.ReactNode }): React.JSX.E
 }
 
 export default function App(): React.JSX.Element {
-  return <Outlet />;
+  return (
+    <ThemeModeProvider>
+      <Outlet />
+    </ThemeModeProvider>
+  );
 }

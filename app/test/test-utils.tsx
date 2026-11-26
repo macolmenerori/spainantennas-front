@@ -4,6 +4,8 @@ import { MemoryRouter, type MemoryRouterProps } from 'react-router';
 import { render, type RenderOptions, type RenderResult } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
+import { ThemeModeProvider } from '@/ui/ThemeModeProvider';
+
 interface CustomRenderOptions extends Omit<RenderOptions, 'wrapper'> {
   /** Initial history entries for MemoryRouter. Defaults to ['/']. */
   initialEntries?: MemoryRouterProps['initialEntries'];
@@ -12,9 +14,9 @@ interface CustomRenderOptions extends Omit<RenderOptions, 'wrapper'> {
 /**
  * Custom render wrapping the component tree with all app-level providers:
  *  - MemoryRouter (NavLink / useNavigate / useSearchParams etc.)
+ *  - ThemeModeProvider (MUI ThemeProvider + theme context)
  *
  * TODO: add providers here as their features land:
- *  - ThemeModeProvider (MUI ThemeProvider + theme context)
  *  - SWRConfig with a fresh cache per render:
  *    `{ provider: () => new Map(), dedupingInterval: 0, shouldRetryOnError: false }`
  *  - `import '@/i18n'` side effect, so i18n is initialised before any component renders
@@ -24,7 +26,11 @@ function customRender(
   { initialEntries = ['/'], ...options }: CustomRenderOptions = {}
 ): RenderResult {
   function Wrapper({ children }: { children: React.ReactNode }): React.JSX.Element {
-    return <MemoryRouter initialEntries={initialEntries}>{children}</MemoryRouter>;
+    return (
+      <MemoryRouter initialEntries={initialEntries}>
+        <ThemeModeProvider>{children}</ThemeModeProvider>
+      </MemoryRouter>
+    );
   }
 
   return render(ui, { wrapper: Wrapper, ...options });
