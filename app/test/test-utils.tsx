@@ -1,0 +1,38 @@
+import React from 'react';
+import { MemoryRouter, type MemoryRouterProps } from 'react-router';
+
+import { render, type RenderOptions, type RenderResult } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+
+interface CustomRenderOptions extends Omit<RenderOptions, 'wrapper'> {
+  /** Initial history entries for MemoryRouter. Defaults to ['/']. */
+  initialEntries?: MemoryRouterProps['initialEntries'];
+}
+
+/**
+ * Custom render wrapping the component tree with all app-level providers:
+ *  - MemoryRouter (NavLink / useNavigate / useSearchParams etc.)
+ *
+ * TODO: add providers here as their features land:
+ *  - ThemeModeProvider (MUI ThemeProvider + theme context)
+ *  - SWRConfig with a fresh cache per render:
+ *    `{ provider: () => new Map(), dedupingInterval: 0, shouldRetryOnError: false }`
+ *  - `import '@/i18n'` side effect, so i18n is initialised before any component renders
+ */
+function customRender(
+  ui: React.ReactElement,
+  { initialEntries = ['/'], ...options }: CustomRenderOptions = {}
+): RenderResult {
+  function Wrapper({ children }: { children: React.ReactNode }): React.JSX.Element {
+    return <MemoryRouter initialEntries={initialEntries}>{children}</MemoryRouter>;
+  }
+
+  return render(ui, { wrapper: Wrapper, ...options });
+}
+
+// Re-export everything from RTL so tests only need to import from this file.
+export * from '@testing-library/react';
+export { userEvent };
+
+// Override the RTL render with our custom one.
+export { customRender as render };

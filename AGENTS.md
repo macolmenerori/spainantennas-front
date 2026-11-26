@@ -67,7 +67,7 @@ Node >=26, pnpm 12 (`packageManager` pinned). Vite, React 19, React Router (fram
 ## Testing
 
 - Tests sit next to their source as `*.test.ts(x)`. `vitest.config.ts` is separate from the vite config: globals, jsdom, `css: false`, setup file `app/test/setup.ts`.
-- Setup: jest-dom, i18n forced to `en`, MSW `server.listen({ onUnhandledRequest: 'error' })`. After each test: cleanup, reset handlers, clear the SWR cache. Stub `matchMedia`.
+- Setup: jest-dom, i18n forced to `en`, MSW `server.listen({ onUnhandledFrame: 'error' })`. After each test: cleanup, reset handlers, clear the SWR cache. Stub `matchMedia`.
 - Render via `@/test/test-utils`: MemoryRouter > ThemeModeProvider > SWRConfig with a fresh `Map` provider, `dedupingInterval: 0`, no retry. API mocks live in `app/test/mocks/handlers.ts`.
 - Always `vi.mock` mapbox-gl / react-map-gl entirely, since jsdom has no WebGL. Page tests mock the map component.
 
