@@ -1,13 +1,14 @@
 import { cleanup } from '@testing-library/react';
 import { afterAll, afterEach, beforeAll } from 'vitest';
 
+import i18n from '@/i18n';
 import { server } from '@/test/mocks/server';
 
 import '@testing-library/jest-dom/vitest';
 
-beforeAll(() => {
-  // TODO: once i18n exists, force EN here (`await i18n.changeLanguage('en')`)
-  // so assertions on translated strings are deterministic.
+beforeAll(async () => {
+  // Force EN so assertions on translated strings are deterministic.
+  await i18n.changeLanguage('en');
 
   // Start MSW server. Error on any unhandled request to catch missing handlers early.
   server.listen({ onUnhandledFrame: 'error' });
@@ -16,6 +17,9 @@ beforeAll(() => {
 // Unmount components after each test to prevent state leaking across tests.
 afterEach(() => {
   cleanup();
+
+  // Drop persisted state (language, theme) so tests stay independent.
+  localStorage.clear();
 
   // Reset any runtime handler overrides so the next test gets the defaults.
   server.resetHandlers();

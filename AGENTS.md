@@ -48,6 +48,7 @@ Node >=26, pnpm 12 (`packageManager` pinned). Vite, React 19, React Router (fram
 ## i18n
 
 - `app/i18n/index.ts`: languages `en` and `es`, single namespace `translation`, `fallbackLng: 'en'` (overrides DESIGN.md's ES default). Detection order: localStorage `spainantennas:lang`, then navigator. `useSuspense: false`.
+- Initial language is a fixed `lng: 'es'`, so prerendered HTML and hydration match. Detection runs once after mount: the root `Layout` effect calls `changeLanguage()` with no argument. Detector caching is off (`caches: []`). Only explicit choices are persisted, via `setLanguage(lng)` from `@/i18n`; the language selector must use it.
 - `locales/en.json` is the canonical key set: add keys there first. Keys are typed via `i18next.d.ts`. Keys from DESIGN.md §8 (`nav.*`, `filter.*`, `theme.toggle`, `language`). No hard-coded user-visible strings. Keep `<html lang>` in sync.
 - Language selector: segmented ES|EN control per DESIGN.md §6.5.
 

@@ -6,6 +6,8 @@ import userEvent from '@testing-library/user-event';
 
 import { ThemeModeProvider } from '@/ui/ThemeModeProvider';
 
+import '@/i18n'; // ensure i18n is initialised before any component renders
+
 interface CustomRenderOptions extends Omit<RenderOptions, 'wrapper'> {
   /** Initial history entries for MemoryRouter. Defaults to ['/']. */
   initialEntries?: MemoryRouterProps['initialEntries'];
@@ -19,7 +21,9 @@ interface CustomRenderOptions extends Omit<RenderOptions, 'wrapper'> {
  * TODO: add providers here as their features land:
  *  - SWRConfig with a fresh cache per render:
  *    `{ provider: () => new Map(), dedupingInterval: 0, shouldRetryOnError: false }`
- *  - `import '@/i18n'` side effect, so i18n is initialised before any component renders
+ *
+ * i18n is global (side-effect init in @/i18n), so no provider is needed. The language
+ * is forced to 'en' in app/test/setup.ts.
  */
 function customRender(
   ui: React.ReactElement,

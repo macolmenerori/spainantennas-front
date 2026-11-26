@@ -5,6 +5,8 @@ describe('AboutPage', () => {
   it('renders the page heading', () => {
     render(<AboutPage />);
 
-    expect(screen.getByRole('heading', { level: 1, name: 'About' })).toBeInTheDocument();
+    expect(
+      screen.getByRole('heading', { level: 1, name: 'About SpainAntennas' })
+    ).toBeInTheDocument();
   });
 });

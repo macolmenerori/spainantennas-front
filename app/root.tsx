@@ -1,6 +1,8 @@
-import React from 'react';
+import React, { useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Links, Meta, Outlet, Scripts, ScrollRestoration } from 'react-router';
 
+import i18next from '@/i18n';
 import { ThemeModeProvider } from '@/ui/ThemeModeProvider';
 
 import '@fontsource/michroma/latin-400.css';
@@ -11,8 +13,19 @@ import '@fontsource/saira/latin-600.css';
 import '@fontsource/saira/latin-700.css';
 
 export function Layout({ children }: { children: React.ReactNode }): React.JSX.Element {
+  const { i18n } = useTranslation();
+
+  // i18n starts in a fixed language so the prerendered HTML hydrates without a mismatch.
+  // After mount, changeLanguage() with no argument runs the detector (localStorage, then
+  // navigator) and switches to the user's language. Run it once, on the module instance:
+  // the hook's `i18n` changes identity on every language change, and re-running
+  // detection then would undo the user's pick.
+  useEffect(() => {
+    void i18next.changeLanguage();
+  }, []);
+
   return (
-    <html lang="en">
+    <html lang={i18n.resolvedLanguage ?? 'es'}>
       <head>
         <meta charSet="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />

@@ -1,0 +1,25 @@
+{
+  "about": {
+    "h1": "Acerca de SpainAntennas"
+  },
+  "common": {
+    "appName": "SpainAntennas"
+  },
+  "filter": {
+    "dab": "DAB",
+    "radio": "Radio",
+    "title": "Antenas",
+    "tv": "TV"
+  },
+  "language": "Idioma",
+  "map": {
+    "h1": "Mapa de antenas de España"
+  },
+  "nav": {
+    "about": "Acerca de",
+    "map": "Mapa"
+  },
+  "theme": {
+    "toggle": "Modo oscuro"
+  }
+}
