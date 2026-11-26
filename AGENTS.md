@@ -32,6 +32,7 @@ Node >=26, pnpm 12 (`packageManager` pinned). Vite, React 19, React Router (fram
 - `app/routes.ts`: a `layout('components/Layout/Layout.tsx')` wrapping `/` (MapPage), `/about` (AboutPage) and `*` (NotFoundPage). Route modules live in `app/pages/<Name>/<Name>.tsx`. Each one exports `meta` via `buildMeta` from `app/lib/seo.ts` and renders a visually hidden h1.
 - `app/root.tsx`: html shell and providers (ThemeModeProvider, cookie consent). Side-effect imports for fontsource, i18n, `mapbox-gl/dist/mapbox-gl.css` and the component-library CSS.
 - Layout: `100dvh` flex column, `overflow: hidden`. Navbar is fixed at 64px; `main` is `flex: 1`. The About page scrolls inside `main`.
+- iOS standalone PWA: `apple-mobile-web-app-status-bar-style` is `black-translucent` and the viewport has `viewport-fit=cover`, so content draws under the status bar. The Navbar must add `padding-top: env(safe-area-inset-top)` (height 64px + inset), and floating cards must respect the left, right and bottom safe-area insets.
 - Folders: `components/` (PascalCase folder per component, `Name/Name.tsx` + `Name/Name.test.tsx`, sub-components nested), `hooks/`, `lib/` (fetcher, API types, formatters, seo), `ui/` (theme), `i18n/`, `types/`, `test/`. No barrel `index.ts` files. Import via the `@/*` alias for `app/*`, never deep relative paths.
 - Components are function declarations with an explicit `React.JSX.Element` return type. Route modules use default exports; other components and hooks use named exports.
 
@@ -39,6 +40,7 @@ Node >=26, pnpm 12 (`packageManager` pinned). Vite, React 19, React Router (fram
 
 - Eurofuels pattern: `app/ui/theme.ts` exports `createAppTheme(mode)` with DESIGN.md tokens in the palette and a custom `theme.sa` namespace (augment the MUI types in the same file). `app/ui/ThemeModeProvider.tsx` provides context `{mode, setMode, toggleMode}`, exposed via `useThemeMode()`.
 - Default mode is **dark** (overrides DESIGN.md's prefers-color-scheme rule). The provider reads and writes localStorage `spainantennas:theme` after mount (SSR-safe initial state `'dark'`).
+- The provider renders `<meta name="theme-color">` from `theme.palette.background.paper` (React 19 hoists it into `<head>`), so the browser chrome follows the active mode. Do not add a static theme-color in `root.tsx`.
 - Components never use hex values. Read colors from the theme. Mapbox paint colors also come from the theme.
 - Fonts come from **Fontsource** (overrides DESIGN.md §2.1 Google Fonts): `@fontsource/michroma` (400 only, never bold) and `@fontsource/saira` 300–700. Declare the modules in `app/types/fontsource.d.ts`.
 - Theme switch: `ThemeSwitch` from `@macolmenerori/component-library/theme-switch`, styled as close to DESIGN.md §6.4 as possible.
@@ -74,4 +76,4 @@ Node >=26, pnpm 12 (`packageManager` pinned). Vite, React 19, React Router (fram
 ## Delivery
 
 - Dockerfile (node build, then `nginx:stable-alpine` serving `dist/client`) + `nginx.conf` (SPA fallback, `/404.html`, immutable `/assets/`). `.github/workflows/CI.yml` runs `pnpm verify`. `deploy.yml` does an S3 sync + CloudFront invalidation. Dependabot is grouped as in eurofuels.
-- `public/`: `sw.js` (passthrough), manifest, favicons, `robots.txt`, a generated `sitemap.xml`.
+- `public/`: `sw.js` (passthrough), `site.webmanifest`, `icons/` (favicons, apple-touch-icon, `web-app-manifest-*` for `purpose: any`, padded `maskable-*` for `purpose: maskable`, source `spainantennas-icon.svg`), `robots.txt`, a generated `sitemap.xml`.

@@ -3,6 +3,7 @@ import React from 'react';
 import { act, render, renderHook, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
+import { createAppTheme } from '@/ui/theme';
 import { ThemeModeProvider, useThemeMode } from '@/ui/ThemeModeProvider';
 
 const THEME_KEY = 'spainantennas:theme';
@@ -62,6 +63,22 @@ describe('ThemeModeProvider', () => {
     await act(async () => {});
 
     expect(localStorage.getItem(THEME_KEY)).toBe('light');
+  });
+
+  it('renders a theme-color meta in <head> that follows the mode', () => {
+    const { result } = renderHook(() => useThemeMode(), { wrapper });
+
+    const metas = document.head.querySelectorAll('meta[name="theme-color"]');
+    expect(metas).toHaveLength(1);
+    expect(metas[0]).toHaveAttribute('content', createAppTheme('dark').palette.background.paper);
+
+    act(() => {
+      result.current.setMode('light');
+    });
+    expect(document.head.querySelector('meta[name="theme-color"]')).toHaveAttribute(
+      'content',
+      createAppTheme('light').palette.background.paper
+    );
   });
 
   it('renders children', () => {

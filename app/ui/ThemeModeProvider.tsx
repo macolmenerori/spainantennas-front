@@ -52,6 +52,8 @@ export function ThemeModeProvider({ children }: { children: React.ReactNode }): 
 
   return (
     <ThemeModeContext value={value}>
+      {/* Browser chrome color matches the navbar surface; React 19 hoists it into <head>. */}
+      <meta name="theme-color" content={theme.palette.background.paper} />
       <MuiThemeProvider theme={theme}>
         <CssBaseline enableColorScheme />
         <GlobalStyles
