@@ -17,7 +17,9 @@
   },
   "nav": {
     "about": "About",
-    "map": "Map"
+    "closeMenu": "Close menu",
+    "map": "Map",
+    "openMenu": "Open menu"
   },
   "theme": {
     "toggle": "Dark mode"

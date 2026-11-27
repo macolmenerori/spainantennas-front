@@ -17,7 +17,9 @@
   },
   "nav": {
     "about": "Acerca de",
-    "map": "Mapa"
+    "closeMenu": "Cerrar menú",
+    "map": "Mapa",
+    "openMenu": "Abrir menú"
   },
   "theme": {
     "toggle": "Modo oscuro"
