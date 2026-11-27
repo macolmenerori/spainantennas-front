@@ -50,6 +50,14 @@ export default defineConfig({
     globals: true,
     environment: 'jsdom',
     setupFiles: ['./app/test/setup.ts'],
-    css: false // skip CSS processing; CSS imports are side-effects only
+    css: false, // skip CSS processing; CSS imports are side-effects only
+
+    // @macolmenerori/component-library ships ESM that imports its own CSS; inline it so
+    // Vitest transforms it. Mirrors ssr.noExternal in vite.config.ts.
+    server: {
+      deps: {
+        inline: ['@macolmenerori/component-library']
+      }
+    }
   }
 });

@@ -9,12 +9,14 @@ describe('MobileMenu', () => {
     expect(document.getElementById('menu')).toBeNull();
   });
 
-  it('renders links, then the theme switch and language selector, when open', () => {
+  it('renders links, then the theme switch and language selector without labels, when open', () => {
     render(<MobileMenu id="menu" open onClose={() => {}} navbarHeight="64px" />);
 
     const links = screen.getAllByRole('link');
     expect(links.map((link) => link.textContent)).toEqual(['Map', 'About']);
-    expect(screen.getByText('Dark mode')).toBeInTheDocument();
+    expect(screen.queryByText('Dark mode')).not.toBeInTheDocument();
+    expect(screen.queryByText('Language')).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Switch to light mode' })).toBeInTheDocument();
     expect(screen.getByRole('group', { name: 'Language' })).toBeInTheDocument();
   });
 

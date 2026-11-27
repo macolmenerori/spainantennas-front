@@ -13,7 +13,7 @@ import { LanguageSelector } from '@/components/Navbar/LanguageSelector/LanguageS
 import { Logo } from '@/components/Navbar/Logo/Logo';
 import { MobileMenu } from '@/components/Navbar/MobileMenu/MobileMenu';
 import { NAV_LINKS, NavLinkItem } from '@/components/Navbar/NavLinkItem/NavLinkItem';
-import { ThemeSwitchStub } from '@/components/Navbar/ThemeSwitchStub/ThemeSwitchStub';
+import { ThemeToggle } from '@/components/Navbar/ThemeToggle/ThemeToggle';
 
 /** 64px bar plus the iOS status bar inset (standalone PWA draws under it). */
 export const NAVBAR_HEIGHT = 'calc(64px + env(safe-area-inset-top))';
@@ -141,7 +141,7 @@ export function Navbar(): React.JSX.Element {
           gap: 5
         }}
       >
-        <ThemeSwitchStub />
+        <ThemeToggle />
         <LanguageSelector />
       </Box>
 

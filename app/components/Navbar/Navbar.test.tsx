@@ -67,7 +67,7 @@ describe('Navbar', () => {
   it('renders the theme switch and language selector on desktop', () => {
     renderNavbar();
 
-    expect(screen.getByText('Dark mode')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Switch to light mode' })).toBeInTheDocument();
     expect(screen.getByRole('group', { name: 'Language' })).toBeInTheDocument();
   });
 
@@ -85,7 +85,7 @@ describe('Navbar', () => {
     const menu = getOpenMenu();
     expect(within(menu).getByRole('link', { name: 'Map' })).toHaveAttribute('aria-current', 'page');
     expect(within(menu).getByRole('link', { name: 'About' })).toBeInTheDocument();
-    expect(within(menu).getByText('Dark mode')).toBeInTheDocument();
+    expect(within(menu).getByRole('button', { name: 'Switch to light mode' })).toBeInTheDocument();
     expect(within(menu).getByRole('group', { name: 'Language' })).toBeInTheDocument();
   });
 

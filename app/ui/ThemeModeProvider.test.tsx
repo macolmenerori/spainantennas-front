@@ -37,6 +37,13 @@ describe('ThemeModeProvider', () => {
     expect(result.current.mode).toBe('light');
   });
 
+  it('does not persist the default mode', async () => {
+    renderHook(() => useThemeMode(), { wrapper });
+    await act(async () => {});
+
+    expect(localStorage.getItem(THEME_KEY)).toBeNull();
+  });
+
   it('toggleMode switches dark → light → dark', () => {
     const { result } = renderHook(() => useThemeMode(), { wrapper });
 

@@ -38,16 +38,4 @@ describe('LanguageSelector', () => {
     expect(localStorage.getItem(STORAGE_KEY)).toBeNull();
     expect(screen.getByRole('button', { name: 'en' })).toHaveAttribute('aria-pressed', 'true');
   });
-
-  it('is named by an external label when labelledBy is given', () => {
-    render(
-      <>
-        <span id="lang-label">Pick one</span>
-        <LanguageSelector labelledBy="lang-label" />
-      </>
-    );
-
-    const group = screen.getByRole('group', { name: 'Pick one' });
-    expect(group).not.toHaveAttribute('aria-label');
-  });
 });

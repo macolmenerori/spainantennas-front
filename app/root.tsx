@@ -5,6 +5,8 @@ import { Links, Meta, Outlet, Scripts, ScrollRestoration } from 'react-router';
 import i18next from '@/i18n';
 import { ThemeModeProvider } from '@/ui/ThemeModeProvider';
 
+import '@macolmenerori/component-library/theme-switch-css';
+
 import '@fontsource/michroma/latin-400.css';
 import '@fontsource/saira/latin-300.css';
 import '@fontsource/saira/latin-400.css';

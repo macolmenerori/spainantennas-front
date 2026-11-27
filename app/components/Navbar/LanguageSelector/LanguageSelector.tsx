@@ -7,13 +7,8 @@ import ToggleButtonGroup from '@mui/material/ToggleButtonGroup';
 
 import { type Language, LANGUAGES, setLanguage } from '@/i18n';
 
-interface LanguageSelectorProps {
-  /** Id of a visible label for the group. Without it, the group gets an aria-label. */
-  labelledBy?: string;
-}
-
 /** ES | EN segmented control (DESIGN.md §6.5). Persists the choice via `setLanguage`. */
-export function LanguageSelector({ labelledBy }: LanguageSelectorProps): React.JSX.Element {
+export function LanguageSelector(): React.JSX.Element {
   const { t, i18n } = useTranslation();
   const theme = useTheme();
   const current = LANGUAGES.find((lng) => lng === i18n.resolvedLanguage) ?? 'es';
@@ -29,8 +24,7 @@ export function LanguageSelector({ labelledBy }: LanguageSelectorProps): React.J
       exclusive
       value={current}
       onChange={handleChange}
-      aria-label={labelledBy ? undefined : t('language')}
-      aria-labelledby={labelledBy}
+      aria-label={t('language')}
       sx={{
         border: 1,
         borderColor: 'divider',

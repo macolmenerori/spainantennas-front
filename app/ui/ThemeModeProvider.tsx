@@ -34,18 +34,20 @@ export function ThemeModeProvider({ children }: { children: React.ReactNode }): 
     }
   }, []);
 
-  useEffect(() => {
-    window.localStorage.setItem(THEME_KEY, mode);
-  }, [mode]);
+  const value = useMemo<ThemeModeContextValue>(() => {
+    // Persist explicit choices only. A `[mode]` write effect also stores the initial 'dark'
+    // on mount, which in dev (StrictMode re-runs effects) overwrote the stored choice.
+    function persistMode(next: ThemeMode): void {
+      window.localStorage.setItem(THEME_KEY, next);
+      setMode(next);
+    }
 
-  const value = useMemo<ThemeModeContextValue>(
-    () => ({
+    return {
       mode,
-      setMode,
-      toggleMode: () => setMode((prev) => (prev === 'dark' ? 'light' : 'dark'))
-    }),
-    [mode]
-  );
+      setMode: persistMode,
+      toggleMode: () => persistMode(mode === 'dark' ? 'light' : 'dark')
+    };
+  }, [mode]);
 
   const theme = useMemo(() => createAppTheme(mode), [mode]);
   const { theme: duration, easing } = theme.sa.motion;

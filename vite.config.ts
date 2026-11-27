@@ -39,5 +39,11 @@ export default defineConfig({
     port: 3000,
     open: false,
     host: true
+  },
+
+  // The component library imports its own CSS from JS; bundle it so the prerender
+  // (server build) runs it through Vite instead of Node.
+  ssr: {
+    noExternal: ['@macolmenerori/component-library']
   }
 });
