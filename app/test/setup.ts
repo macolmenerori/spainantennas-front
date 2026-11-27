@@ -15,11 +15,14 @@ beforeAll(async () => {
 });
 
 // Unmount components after each test to prevent state leaking across tests.
-afterEach(() => {
+afterEach(async () => {
   cleanup();
 
   // Drop persisted state (language, theme) so tests stay independent.
   localStorage.clear();
+
+  // Undo any language switch made by a test (e.g. the language selector).
+  await i18n.changeLanguage('en');
 
   // Reset any runtime handler overrides so the next test gets the defaults.
   server.resetHandlers();

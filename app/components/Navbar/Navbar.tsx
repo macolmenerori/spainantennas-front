@@ -9,7 +9,7 @@ import Typography from '@mui/material/Typography';
 import useMediaQuery from '@mui/material/useMediaQuery';
 import { Menu as MenuIcon, X as CloseIcon } from 'lucide-react';
 
-import { LanguageSelectorStub } from '@/components/Navbar/LanguageSelectorStub/LanguageSelectorStub';
+import { LanguageSelector } from '@/components/Navbar/LanguageSelector/LanguageSelector';
 import { Logo } from '@/components/Navbar/Logo/Logo';
 import { MobileMenu } from '@/components/Navbar/MobileMenu/MobileMenu';
 import { NAV_LINKS, NavLinkItem } from '@/components/Navbar/NavLinkItem/NavLinkItem';
@@ -142,7 +142,7 @@ export function Navbar(): React.JSX.Element {
         }}
       >
         <ThemeSwitchStub />
-        <LanguageSelectorStub />
+        <LanguageSelector />
       </Box>
 
       <MobileMenu id={menuId} open={open} onClose={closeMenu} navbarHeight={NAVBAR_HEIGHT} />

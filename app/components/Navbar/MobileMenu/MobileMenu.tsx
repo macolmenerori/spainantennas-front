@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useId } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import Backdrop from '@mui/material/Backdrop';
@@ -6,8 +6,9 @@ import Box from '@mui/material/Box';
 import Collapse from '@mui/material/Collapse';
 import Divider from '@mui/material/Divider';
 import { alpha, useTheme } from '@mui/material/styles';
+import Typography from '@mui/material/Typography';
 
-import { LanguageSelectorStub } from '@/components/Navbar/LanguageSelectorStub/LanguageSelectorStub';
+import { LanguageSelector } from '@/components/Navbar/LanguageSelector/LanguageSelector';
 import { NAV_LINKS, NavLinkItem } from '@/components/Navbar/NavLinkItem/NavLinkItem';
 import { ThemeSwitchStub } from '@/components/Navbar/ThemeSwitchStub/ThemeSwitchStub';
 
@@ -31,6 +32,7 @@ export function MobileMenu({
 }: MobileMenuProps): React.JSX.Element {
   const { t } = useTranslation();
   const theme = useTheme();
+  const languageLabelId = useId();
 
   return (
     <>
@@ -73,8 +75,18 @@ export function MobileMenu({
             <Box sx={{ display: 'flex', alignItems: 'center', minHeight: 44 }}>
               <ThemeSwitchStub />
             </Box>
-            <Box sx={{ display: 'flex', alignItems: 'center', minHeight: 44 }}>
-              <LanguageSelectorStub />
+            <Box
+              sx={{
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                minHeight: 44
+              }}
+            >
+              <Typography id={languageLabelId} variant="control" sx={{ color: 'text.secondary' }}>
+                {t('language')}
+              </Typography>
+              <LanguageSelector labelledBy={languageLabelId} />
             </Box>
           </Box>
         </Box>

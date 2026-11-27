@@ -64,11 +64,11 @@ describe('Navbar', () => {
     expect(within(nav).getByRole('link', { name: inactive })).not.toHaveAttribute('aria-current');
   });
 
-  it('renders the theme and language placeholders on desktop', () => {
+  it('renders the theme switch and language selector on desktop', () => {
     renderNavbar();
 
     expect(screen.getByText('Dark mode')).toBeInTheDocument();
-    expect(screen.getByText('Language')).toBeInTheDocument();
+    expect(screen.getByRole('group', { name: 'Language' })).toBeInTheDocument();
   });
 
   it('opens the mobile menu and toggles the button state', async () => {
@@ -86,7 +86,7 @@ describe('Navbar', () => {
     expect(within(menu).getByRole('link', { name: 'Map' })).toHaveAttribute('aria-current', 'page');
     expect(within(menu).getByRole('link', { name: 'About' })).toBeInTheDocument();
     expect(within(menu).getByText('Dark mode')).toBeInTheDocument();
-    expect(within(menu).getByText('Language')).toBeInTheDocument();
+    expect(within(menu).getByRole('group', { name: 'Language' })).toBeInTheDocument();
   });
 
   it('closes the mobile menu with the toggle button', async () => {

@@ -9,13 +9,13 @@ describe('MobileMenu', () => {
     expect(document.getElementById('menu')).toBeNull();
   });
 
-  it('renders links, then the theme and language placeholders, when open', () => {
+  it('renders links, then the theme switch and language selector, when open', () => {
     render(<MobileMenu id="menu" open onClose={() => {}} navbarHeight="64px" />);
 
     const links = screen.getAllByRole('link');
     expect(links.map((link) => link.textContent)).toEqual(['Map', 'About']);
     expect(screen.getByText('Dark mode')).toBeInTheDocument();
-    expect(screen.getByText('Language')).toBeInTheDocument();
+    expect(screen.getByRole('group', { name: 'Language' })).toBeInTheDocument();
   });
 
   it('calls onClose when a link or the backdrop is clicked', async () => {
@@ -27,5 +27,16 @@ describe('MobileMenu', () => {
     await user.click(screen.getByTestId('mobile-menu-backdrop'));
 
     expect(onClose).toHaveBeenCalledTimes(2);
+  });
+
+  it('stays open when a language is picked', async () => {
+    const user = userEvent.setup();
+    const onClose = vi.fn();
+    render(<MobileMenu id="menu" open onClose={onClose} navbarHeight="64px" />);
+
+    await user.click(screen.getByRole('button', { name: 'es' }));
+
+    expect(await screen.findByRole('group', { name: 'Idioma' })).toBeInTheDocument();
+    expect(onClose).not.toHaveBeenCalled();
   });
 });
