@@ -54,18 +54,20 @@ Node >=26, pnpm 12 (`packageManager` pinned). Vite, React 19, React Router (fram
 
 ## Data (backend facts)
 
-- All reads are public. There is no bbox or GeoJSON endpoint. `perPage` is capped at 100. The rate limit is 1000 requests per 15 min per IP. Unknown or empty query params return 400. Send `+` as `%2B`.
+- All reads are public. Map markers come from `GET /map` (below); there is no bbox or tile endpoint. `perPage` is capped at 100. The rate limit is 1000 requests per 15 min per IP. Unknown or empty query params return 400. Send `+` as `%2B`.
 - Antenna "type" is derived from the transmitter `technology`: **Radio** = `FM,AM-MW,AM-LW`, **TV** = `TDT`, **DAB** = `DAB+`. A placement can hold several types.
-- `location.lat` and `location.lon` are nullable as a pair. Skip placements without coordinates. `frequencykHz` is always in kHz: format FM in MHz, AM in kHz, TV as channel number (`(f - 474000) / 8000 + 21`).
+- `GET /map`: every placement with coordinates as GeoJSON, not paginated, sorted by id. Optional filters `status`, `type`, `technology` (comma lists, same rules as `/placement`). Response `{ status: "success", total, data: { type: "FeatureCollection", features } }`; each feature is a Point `[lon, lat]` with `properties: { id, technologies }`, where `technologies` lists all of the placement's distinct technologies (even when filtered) in the order `AM-LW, AM-MW, FM, TDT, DAB+`. Sent with `Cache-Control: public, max-age=300` and an ETag, so reloads within 5 min cost no request. All types together are ~7k features, ~80 KB gzip.
+- `location.lat` and `location.lon` are nullable as a pair; `GET /map` already leaves out placements without coordinates. `frequencykHz` is always in kHz: format FM in MHz, AM in kHz, TV as channel number (`(f - 474000) / 8000 + 21`).
 - `app/lib/fetcher.ts`: a typed `fetcher<T>` that throws on non-OK responses. API types live in `app/lib/types.ts`, mirroring the backend `spainantennasTypes.ts`.
 
 ## Map page
 
 - Map: react-map-gl `<Map>`, rendered client-only (lazy or after mount) so prerender never evaluates mapbox-gl. Style `mapbox://styles/mapbox/{light|dark}-v11` follows the theme mode. Initial view covers the peninsula and the Balearics (center ~`[-3.7, 40.2]`, zoom ~5), with panning unrestricted.
-- Loading: one SWR hook per type (`useAntennas(type)`) that fetches only while the type is checked. It calls `GET /placement?fields=summary&perPage=100&technology=<list>`: page 1 first, then the remaining pages in parallel, merged into a GeoJSON FeatureCollection. Cache it with no focus or reconnect revalidation.
-- Each type has its own GeoJSON `<Source>` and `circle` `<Layer>` (DESIGN.md §6.8: radius 5, stroke 2, ring color from the theme). Unchecking a type hides its layer; it never refetches. No clustering.
+- Loading: one SWR hook per type (`useMapPoints(type)`) that fetches only while the type is checked. It calls `GET /map?technology=<list>` (Radio `FM,AM-MW,AM-LW`, TV `TDT`, DAB `DAB%2B`) and returns its `data` FeatureCollection. One request per type, never `/placement` pages. Cache it with no focus or reconnect revalidation.
+- One clustered source for all types: a `useMemo` merges the features of the checked types, deduped by `properties.id`, into one `<Source type="geojson" cluster>`. Unchecking a type drops its features from the merge; it never refetches (SWR cache). Tune `clusterRadius`/`clusterMaxZoom` visually.
+- Layers (DESIGN.md §6.8): a cluster `circle` layer (neutral `--color-surface` circle) plus a `symbol` layer with `point_count_abbreviated` (`--color-text`, Saira 600); clicking a cluster eases to `getClusterExpansionZoom`. An unclustered `circle` layer (radius 5, stroke 2, ring color from the theme), filled by type: the first checked type (order Radio, TV, DAB) found in `properties.technologies`.
 - Filter state lives in the URL: `?types=radio,tv,dab`, read and written via `useSearchParams`. A missing param means all three are checked. FilterCard follows DESIGN.md §6.6–6.7.
-- Popup: clicking a marker opens a DESIGN.md §6.11 card. It lazily SWR-fetches `GET /placement?id=<id>` and shows site operator, status, postcode, then the transmitters of the currently checked types (type dot, station name, broadcaster, formatted frequency, power in kW). The list scrolls when long. Close with ×, Esc or a map click.
+- Popup: clicking a marker opens a DESIGN.md §6.11 card. Placements often share exact coordinates (807 placements on 350 spots, up to 10 per spot) and clustering never separates them, so take every unclustered feature under the click (`queryRenderedFeatures` at the point), dedupe their ids (max 100) and lazily SWR-fetch them in one `GET /placement?id=a,b,c`. For each placement show site operator, status, postcode, then the transmitters of the currently checked types (type dot, station name, broadcaster, formatted frequency, power in kW). The list scrolls when long. Close with ×, Esc or a map click.
 
 ## Testing
 

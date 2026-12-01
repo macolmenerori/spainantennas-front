@@ -13,7 +13,13 @@
   },
   "language": "Idioma",
   "map": {
-    "h1": "Mapa de antenas de España"
+    "ariaLabel": "Mapa de antenas",
+    "error": "No se pudo cargar el mapa.",
+    "h1": "Mapa de antenas de España",
+    "loading": "Cargando mapa…",
+    "retry": "Reintentar",
+    "zoomIn": "Acercar",
+    "zoomOut": "Alejar"
   },
   "nav": {
     "about": "Acerca de",

@@ -13,7 +13,13 @@
   },
   "language": "Language",
   "map": {
-    "h1": "Antenna map of Spain"
+    "ariaLabel": "Antenna map",
+    "error": "The map could not be loaded.",
+    "h1": "Antenna map of Spain",
+    "loading": "Loading map…",
+    "retry": "Retry",
+    "zoomIn": "Zoom in",
+    "zoomOut": "Zoom out"
   },
   "nav": {
     "about": "About",
