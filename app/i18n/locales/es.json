@@ -17,9 +17,11 @@
   "language": "Idioma",
   "map": {
     "ariaLabel": "Mapa de antenas",
+    "dataError": "No se pudieron cargar los datos de las antenas.",
     "error": "No se pudo cargar el mapa.",
     "h1": "Mapa de antenas de España",
     "loading": "Cargando mapa…",
+    "loadingData": "Cargando antenas…",
     "retry": "Reintentar",
     "zoomIn": "Acercar",
     "zoomOut": "Alejar"

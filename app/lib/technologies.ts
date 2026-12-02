@@ -1,5 +1,7 @@
 import type { Theme } from '@mui/material/styles';
 
+import type { TransmitterTechnology } from '@/lib/types';
+
 /**
  * Transmitter technologies the map can show, in display order. These are URL slugs
  * (`?tech=`). AM-LW is left out on purpose: the backend accepts it but has no data.
@@ -10,7 +12,7 @@ export type Technology = (typeof TECHNOLOGIES)[number];
 
 interface TechnologyInfo {
   /** Value of the backend `technology` query param. */
-  apiValue: 'TDT' | 'DAB+' | 'AM-MW' | 'FM';
+  apiValue: Exclude<TransmitterTechnology, 'AM-LW'>;
   labelKey: 'filter.tv' | 'filter.dab' | 'filter.amMw' | 'filter.fm';
   /** Key of the marker / dot color in `theme.sa.antenna`. AM-MW and FM share radio. */
   color: keyof Theme['sa']['antenna'];

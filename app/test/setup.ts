@@ -1,4 +1,5 @@
 import { cleanup } from '@testing-library/react';
+import { mutate } from 'swr';
 import { afterAll, afterEach, beforeAll } from 'vitest';
 
 import i18n from '@/i18n';
@@ -27,8 +28,9 @@ afterEach(async () => {
   // Reset any runtime handler overrides so the next test gets the defaults.
   server.resetHandlers();
 
-  // TODO: once SWR exists, purge its global cache here
-  // (`await mutate(() => true, undefined, { revalidate: false })`).
+  // Purge the SWR global cache so fetch states don't bleed across tests (test-utils
+  // gives each render its own cache; this covers hooks rendered without it).
+  await mutate(() => true, undefined, { revalidate: false });
 });
 
 afterAll(() => {

@@ -22,7 +22,7 @@ Node >=26, pnpm 12 (`packageManager` pinned). Vite, React 19, React Router (fram
 
 `VITE_*` vars are baked in at build time. List them in `.env.example` and type them in `app/types/vite-env.d.ts`.
 
-- `VITE_API_BASE_URL`: e.g. `http://localhost:8083/api/v1`
+- `VITE_API_BASE_URL`: the API host only, e.g. `http://localhost:8083`. The code adds the version prefix (`API_V1` in `app/lib/fetcher.ts`), so a future v2 can sit next to v1 and endpoints can move one at a time. Never put `/api/v1` in the env value.
 - `VITE_MAPBOX_TOKEN`
 - Datadog RUM vars (same names as eurofuels)
 
@@ -54,18 +54,26 @@ Node >=26, pnpm 12 (`packageManager` pinned). Vite, React 19, React Router (fram
 
 ## Data (backend facts)
 
-- All reads are public. Map markers come from `GET /map` (below); there is no bbox or tile endpoint. `perPage` is capped at 100. The rate limit is 1000 requests per 15 min per IP. Unknown or empty query params return 400. Send `+` as `%2B`.
+- All reads are public. Map markers come from `GET /map` (below); there is no bbox or tile endpoint. `perPage` is capped at 100. The rate limit is per IP and configured per deployment via env (the local docker uses 1000 requests per hour). Unknown or empty query params return 400. Send `+` as `%2B`.
 - The UI filters by transmitter `technology`, one checkbox each, in this order: **TV** (`TDT`), **DAB+**, **AM-MW**, **FM**. URL slugs are `tv`, `dab`, `am-mw`, `fm`. The mapping (slug, API value, label key, color) lives in `app/lib/technologies.ts`. `AM-LW` exists in the API but has no data, so it is not offered. A placement can hold several technologies. Colors: TV uses `theme.sa.antenna.tv`, DAB+ uses `dab`, and AM-MW and FM share `radio`.
 - `GET /map`: every placement with coordinates as GeoJSON, not paginated, sorted by id. Optional filters `status`, `type`, `technology` (comma lists, same rules as `/placement`). Response `{ status: "success", total, data: { type: "FeatureCollection", features } }`; each feature is a Point `[lon, lat]` with `properties: { id, technologies }`, where `technologies` lists all of the placement's distinct technologies (even when filtered) in the order `AM-LW, AM-MW, FM, TDT, DAB+`. Sent with `Cache-Control: public, max-age=300` and an ETag, so reloads within 5 min cost no request. All types together are ~7k features, ~80 KB gzip.
 - `location.lat` and `location.lon` are nullable as a pair; `GET /map` already leaves out placements without coordinates. `frequencykHz` is always in kHz: format FM in MHz, AM in kHz, TV as channel number (`(f - 474000) / 8000 + 21`).
-- `app/lib/fetcher.ts`: a typed `fetcher<T>` that throws on non-OK responses. API types live in `app/lib/types.ts`, mirroring the backend `spainantennasTypes.ts`.
+- `app/lib/fetcher.ts`: `API_V1` (`${VITE_API_BASE_URL}/api/v1`) and a typed `fetcher<T>` that throws on non-OK responses. API types live in `app/lib/types.ts`, mirroring the backend `spainantennasTypes.ts`.
 
 ## Map page
 
 - Map: react-map-gl `<Map>`, rendered client-only (lazy or after mount) so prerender never evaluates mapbox-gl. Style `mapbox://styles/mapbox/{light|dark}-v11` follows the theme mode. Initial view covers the peninsula and the Balearics (center ~`[-3.7, 40.2]`, zoom ~5), with panning unrestricted.
-- Loading: one SWR hook per technology (`useMapPoints(technology)`) that fetches only while the technology is checked. It calls `GET /map?technology=<API value>` (`TDT`, `DAB%2B`, `AM-MW` or `FM`) and returns its `data` FeatureCollection. One request per technology, never `/placement` pages. Cache it with no focus or reconnect revalidation.
-- One clustered source for all technologies: a `useMemo` merges the features of the checked technologies, deduped by `properties.id`, into one `<Source type="geojson" cluster>`. Unchecking a technology drops its features from the merge; it never refetches (SWR cache). Tune `clusterRadius`/`clusterMaxZoom` visually.
-- Layers (DESIGN.md §6.8): a cluster `circle` layer (neutral `--color-surface` circle) plus a `symbol` layer with `point_count_abbreviated` (`--color-text`, Saira 600); clicking a cluster eases to `getClusterExpansionZoom`. An unclustered `circle` layer (radius 5, stroke 2, ring color from the theme), filled with the color of the first checked technology (order TV, DAB+, AM-MW, FM) found in `properties.technologies`.
+- Loading: one SWR hook per technology (`useMapPoints(technology, enabled)` in `app/hooks/`) that fetches only while the technology is checked. It calls `GET /map?technology=<API value>` (`TDT`, `DAB%2B`, `AM-MW` or `FM`) and returns its `data` FeatureCollection. One request per technology, never `/placement` pages.
+  - The cache is session-immutable: `revalidateIfStale`, `revalidateOnFocus` and `revalidateOnReconnect` are all off. Each technology is fetched once per page load.
+  - `shouldRetryOnError: false`: no automatic retries (they would make the error card flicker and hammer a 429). The error card's Retry is the only refetch.
+  - SWR options are passed per hook (as in eurofuels); there is no global `SWRConfig` in the app.
+- `useAntennaPoints(technologies)` composes the four hooks and is called by `AntennaMap`, which passes the result to `MapView`. Fetching therefore starts while the lazy map chunk is still downloading. Nothing is fetched when the Mapbox token is missing.
+- One clustered source for all technologies: a `useMemo` merges the features of the checked technologies, deduped by `properties.id`, into one `<Source type="geojson" cluster>`. Unchecking a technology drops its features from the merge; it never refetches (SWR cache). `clusterRadius`/`clusterMaxZoom` are tuned visually (constants in `MapView`).
+- Layers (DESIGN.md §6.8): specs are built from the theme in `app/lib/mapLayers.ts`.
+  - Shadow `circle` layer under clusters and points: DESIGN.md's `0 1px 4px` marker shadow as a blurred circle 1px lower, color `theme.sa.colors.markerShadow`. Without it, white clusters vanish on the light map.
+  - Cluster `circle` layer: `--color-surface` fill, 2px `markerRing` stroke, radius steps by `point_count`: 14px (<10), 18px (<100), 22px (100+). Clicking a cluster eases to `getClusterExpansionZoom`; the cursor is a pointer over clusters.
+  - Cluster count `symbol` layer: `point_count_abbreviated`, 12px, `--color-text`. Font `["DIN Pro Bold", "Arial Unicode MS Bold"]`: symbol layers can only use fonts on the style's glyph server, so DESIGN.md's Saira 600 is not possible.
+  - Unclustered `circle` layer (radius 5, stroke 2, ring color from the theme), filled with the color of the first checked technology (order TV, DAB+, AM-MW, FM) found in `properties.technologies`.
 - Filter state lives in the URL as `?tech=tv,dab,am-mw,fm`, read and written via `useTechnologyFilter()` (`app/hooks/`).
   - A missing param means all four are checked, and checking all four removes the param.
   - `?tech=` (empty) means none is checked. This is allowed and shows an empty map.
@@ -76,17 +84,20 @@ Node >=26, pnpm 12 (`packageManager` pinned). Vite, React 19, React Router (fram
   - From `md` up it is the always-open card.
   - Below `md` it collapses into a frosted 44px toggle (`SlidersHorizontal`, `X` when open), and the card opens 8px below it. Visibility is CSS-only.
   - It closes on X, Esc (focus returns to the toggle) or a click outside, never on a checkbox toggle.
-  - It is hidden while the map shows its error card.
-- Loading overlay: `MapLoadingOverlay` (DESIGN.md §6.13) shows instantly while the map initializes or while any checked technology is loading.
+  - It is hidden while the map shows an error card.
+- Loading overlay: `MapLoadingOverlay` (DESIGN.md §6.13) shows instantly while the map initializes (`map.loading`) or while any checked technology is loading (`map.loadingData`).
   - It applies a 2px backdrop blur, shows a centered spinner and catches pointer events. The map wrapper is `inert` meanwhile.
   - The data selector stays above it and usable.
+- Error card: `MapErrorCard` takes a `message`.
+  - Map failure (`map.error`): the map is unmounted and Retry remounts it (and refetches failed data).
+  - Data failure of any checked technology (`map.dataError`): the map stays mounted and `inert` under the card, and Retry refetches only the failed technologies.
 - Popup: clicking a marker opens a DESIGN.md §6.11 card. Placements often share exact coordinates (807 placements on 350 spots, up to 10 per spot) and clustering never separates them, so take every unclustered feature under the click (`queryRenderedFeatures` at the point), dedupe their ids (max 100) and lazily SWR-fetch them in one `GET /placement?id=a,b,c`. For each placement show site operator, status, postcode, then the transmitters of the currently checked technologies (color dot, station name, broadcaster, formatted frequency, power in kW). The list scrolls when long. Close with ×, Esc or a map click.
 
 ## Testing
 
 - Tests sit next to their source as `*.test.ts(x)`. `vitest.config.ts` is separate from the vite config: globals, jsdom, `css: false`, setup file `app/test/setup.ts`.
 - Setup: jest-dom, i18n forced to `en`, MSW `server.listen({ onUnhandledFrame: 'error' })`. After each test: cleanup, reset handlers, clear the SWR cache. Stub `matchMedia`.
-- Render via `@/test/test-utils`: MemoryRouter > ThemeModeProvider > SWRConfig with a fresh `Map` provider, `dedupingInterval: 0`, no retry. API mocks live in `app/test/mocks/handlers.ts`.
+- Render via `@/test/test-utils`: MemoryRouter > ThemeModeProvider > SWRConfig with a fresh `Map` provider, `dedupingInterval: 0`, no retry. API mocks live in `app/test/mocks/handlers.ts`. The `/map` mocks are trimmed real responses, one per technology, in `app/test/mocks/mockData/` (exported as `MAP_RESPONSES`). One TDT placement is also marked FM to cover the dedupe, since the real data has no multi-technology placement.
 - Always `vi.mock` mapbox-gl / react-map-gl entirely, since jsdom has no WebGL. Page tests mock the map component.
 
 ## Delivery

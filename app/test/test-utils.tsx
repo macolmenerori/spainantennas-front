@@ -3,6 +3,7 @@ import { MemoryRouter, type MemoryRouterProps } from 'react-router';
 
 import { render, type RenderOptions, type RenderResult } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { SWRConfig } from 'swr';
 
 import { ThemeModeProvider } from '@/ui/ThemeModeProvider';
 
@@ -17,10 +18,7 @@ interface CustomRenderOptions extends Omit<RenderOptions, 'wrapper'> {
  * Custom render wrapping the component tree with all app-level providers:
  *  - MemoryRouter (NavLink / useNavigate / useSearchParams etc.)
  *  - ThemeModeProvider (MUI ThemeProvider + theme context)
- *
- * TODO: add providers here as their features land:
- *  - SWRConfig with a fresh cache per render:
- *    `{ provider: () => new Map(), dedupingInterval: 0, shouldRetryOnError: false }`
+ *  - SWRConfig with a fresh cache per render, no deduping and no retries
  *
  * i18n is global (side-effect init in @/i18n), so no provider is needed. The language
  * is forced to 'en' in app/test/setup.ts.
@@ -32,7 +30,13 @@ function customRender(
   function Wrapper({ children }: { children: React.ReactNode }): React.JSX.Element {
     return (
       <MemoryRouter initialEntries={initialEntries}>
-        <ThemeModeProvider>{children}</ThemeModeProvider>
+        <ThemeModeProvider>
+          <SWRConfig
+            value={{ provider: () => new Map(), dedupingInterval: 0, shouldRetryOnError: false }}
+          >
+            {children}
+          </SWRConfig>
+        </ThemeModeProvider>
       </MemoryRouter>
     );
   }

@@ -3,7 +3,9 @@ import { useTranslation } from 'react-i18next';
 
 import Box from '@mui/material/Box';
 
+import { useAntennaPoints } from '@/hooks/useAntennaPoints';
 import { useTechnologyFilter } from '@/hooks/useTechnologyFilter';
+import type { Technology } from '@/lib/technologies';
 
 import { DataSelector } from './DataSelector/DataSelector';
 import { MapErrorCard } from './MapErrorCard/MapErrorCard';
@@ -13,6 +15,8 @@ import { MapLoadingOverlay } from './MapLoadingOverlay/MapLoadingOverlay';
 const MapView = lazy(() => import('./MapView/MapView'));
 
 type MapStatus = 'loading' | 'ready' | 'error';
+
+const NO_TECHNOLOGIES: readonly Technology[] = [];
 
 function subscribeNoop(): () => void {
   return () => {};
@@ -54,14 +58,22 @@ class MapErrorBoundary extends Component<MapErrorBoundaryProps, { failed: boolea
 
 /**
  * Map area of the map page: a client-only Mapbox map with the technology filter, a
- * loading overlay and an error card with retry. Owns no map logic itself; that lives
- * in `MapView`.
+ * loading overlay and an error card with retry. It fetches the points of the checked
+ * technologies and hands them to `MapView`, which owns the map logic. Fetching starts
+ * while the map chunk is still downloading.
  */
 export function AntennaMap(): React.JSX.Element {
   const { t } = useTranslation();
   const isClient = useIsClient();
   const [technologies, setTechnologies] = useTechnologyFilter();
   const hasToken = Boolean(import.meta.env.VITE_MAPBOX_TOKEN);
+  // Without a token the map cannot show anything: do not fetch its data either.
+  const {
+    data: points,
+    isLoading: pointsLoading,
+    error: pointsError,
+    retry: retryPoints
+  } = useAntennaPoints(hasToken ? technologies : NO_TECHNOLOGIES);
 
   const [status, setStatus] = useState<MapStatus>('loading');
   const [attempt, setAttempt] = useState(0);
@@ -75,10 +87,15 @@ export function AntennaMap(): React.JSX.Element {
   function handleRetry(): void {
     setAttempt((n) => n + 1);
     setStatus('loading');
+    retryPoints();
   }
 
   const effectiveStatus: MapStatus = hasToken ? status : 'error';
-  const isLoading = effectiveStatus === 'loading';
+  const mapFailed = effectiveStatus === 'error';
+  // A data failure keeps the map mounted (inert, under the card): Retry only refetches.
+  const dataFailed = !mapFailed && pointsError !== undefined;
+  const mapLoading = effectiveStatus === 'loading';
+  const isLoading = !mapFailed && !dataFailed && (mapLoading || pointsLoading);
 
   return (
     <Box
@@ -90,22 +107,31 @@ export function AntennaMap(): React.JSX.Element {
         bgcolor: 'background.default'
       }}
     >
-      {isClient && hasToken && effectiveStatus !== 'error' && (
-        // `inert` keeps keyboard focus out of the map while the overlay blocks the pointer.
-        <Box inert={isLoading}>
+      {isClient && hasToken && !mapFailed && (
+        // `inert` keeps the map out of reach while the overlay or the error card covers it.
+        <Box inert={isLoading || dataFailed}>
           <MapErrorBoundary key={attempt} onError={handleError}>
             <Suspense fallback={null}>
-              <MapView key={attempt} onLoad={() => setStatus('ready')} onError={handleError} />
+              <MapView
+                key={attempt}
+                points={points}
+                technologies={technologies}
+                onLoad={() => setStatus('ready')}
+                onError={handleError}
+              />
             </Suspense>
           </MapErrorBoundary>
         </Box>
       )}
-      {isLoading && <MapLoadingOverlay label={t('map.loading')} />}
+      {isLoading && (
+        <MapLoadingOverlay label={mapLoading ? t('map.loading') : t('map.loadingData')} />
+      )}
       {/* Client-only: the prerendered HTML cannot know the `?tech=` query. */}
-      {isClient && effectiveStatus !== 'error' && (
+      {isClient && !mapFailed && !dataFailed && (
         <DataSelector value={technologies} onChange={setTechnologies} />
       )}
-      {effectiveStatus === 'error' && <MapErrorCard onRetry={handleRetry} />}
+      {mapFailed && <MapErrorCard message={t('map.error')} onRetry={handleRetry} />}
+      {dataFailed && <MapErrorCard message={t('map.dataError')} onRetry={retryPoints} />}
     </Box>
   );
 }

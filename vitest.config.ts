@@ -39,7 +39,7 @@ export default defineConfig({
     // Fall back to deterministic placeholders when .env is absent or empty (e.g. CI).
     // The values are arbitrary: MSW handlers build URLs from the same constant.
     'import.meta.env.VITE_API_BASE_URL': JSON.stringify(
-      dotenv.VITE_API_BASE_URL || 'http://localhost/test/api/v1'
+      dotenv.VITE_API_BASE_URL || 'http://localhost/test'
     ),
     'import.meta.env.VITE_MAPBOX_TOKEN': JSON.stringify(
       dotenv.VITE_MAPBOX_TOKEN || 'test-mapbox-token'

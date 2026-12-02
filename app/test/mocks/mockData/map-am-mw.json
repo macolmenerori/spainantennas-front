@@ -1,0 +1,53 @@
+{
+  "status": "success",
+  "total": 4,
+  "data": {
+    "type": "FeatureCollection",
+    "features": [
+      {
+        "type": "Feature",
+        "geometry": {
+          "type": "Point",
+          "coordinates": [-3.8744, 40.4852]
+        },
+        "properties": {
+          "id": "6b001b800c3432a203c13e9f",
+          "technologies": ["AM-MW"]
+        }
+      },
+      {
+        "type": "Feature",
+        "geometry": {
+          "type": "Point",
+          "coordinates": [-1.8547, 43.3464]
+        },
+        "properties": {
+          "id": "6b001b800c3432a203c13ed6",
+          "technologies": ["AM-MW"]
+        }
+      },
+      {
+        "type": "Feature",
+        "geometry": {
+          "type": "Point",
+          "coordinates": [-2.9486008, 35.2794667]
+        },
+        "properties": {
+          "id": "6b001b800c3432a203c13f10",
+          "technologies": ["AM-MW"]
+        }
+      },
+      {
+        "type": "Feature",
+        "geometry": {
+          "type": "Point",
+          "coordinates": [-4.5483, 41.9681]
+        },
+        "properties": {
+          "id": "6b001b800c3432a203c13f4f",
+          "technologies": ["AM-MW"]
+        }
+      }
+    ]
+  }
+}

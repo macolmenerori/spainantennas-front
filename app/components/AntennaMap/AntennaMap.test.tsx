@@ -1,19 +1,29 @@
 import React from 'react';
 import { useLocation } from 'react-router';
 
+import { delay, http, HttpResponse } from 'msw';
+
 import type { MapViewProps } from '@/components/AntennaMap/MapView/MapView';
-import { render, screen, userEvent } from '@/test/test-utils';
+import { API_V1 } from '@/lib/fetcher';
+import { MAP_RESPONSES } from '@/test/mocks/handlers';
+import { server } from '@/test/mocks/server';
+import { render, screen, userEvent, waitFor } from '@/test/test-utils';
 
 import { AntennaMap } from './AntennaMap';
 
 // The real MapView needs mapbox-gl (WebGL). This stand-in lets tests drive its
-// load and error callbacks, and counts mounts to check Retry remounts it.
-const mocks = vi.hoisted(() => ({ mounts: 0 }));
+// load and error callbacks, counts mounts to check Retry remounts it, and keeps the
+// data props it last received.
+const mocks = vi.hoisted(() => ({
+  mounts: 0,
+  props: undefined as Pick<MapViewProps, 'points' | 'technologies'> | undefined
+}));
 
 vi.mock('@/components/AntennaMap/MapView/MapView', async () => {
   const React = await import('react');
   return {
-    default: function MapView({ onLoad, onError }: MapViewProps) {
+    default: function MapView({ points, technologies, onLoad, onError }: MapViewProps) {
+      mocks.props = { points, technologies };
       React.useEffect(() => {
         mocks.mounts += 1;
       }, []);
@@ -31,14 +41,21 @@ function CurrentSearch(): React.JSX.Element {
   return <output data-testid="search">{useLocation().search}</output>;
 }
 
+/** Answer every `/map` request with `resolver` instead of the mock data. */
+function mockMap(resolver: () => Promise<Response> | Response): void {
+  server.use(http.get(`${API_V1}/map`, resolver));
+}
+
 describe('AntennaMap', () => {
   beforeEach(() => {
     mocks.mounts = 0;
+    mocks.props = undefined;
     vi.stubEnv('VITE_MAPBOX_TOKEN', 'test-token');
   });
 
   afterEach(() => {
     vi.unstubAllEnvs();
+    server.events.removeAllListeners();
   });
 
   it('shows a spinner until the map has loaded', async () => {
@@ -49,7 +66,7 @@ describe('AntennaMap', () => {
 
     await user.click(await screen.findByRole('button', { name: 'fake load' }));
 
-    expect(screen.queryByRole('progressbar')).not.toBeInTheDocument();
+    await waitFor(() => expect(screen.queryByRole('progressbar')).not.toBeInTheDocument());
     expect(screen.getByTestId('map-view')).toBeInTheDocument();
   });
 
@@ -62,7 +79,7 @@ describe('AntennaMap', () => {
 
     await user.click(screen.getByRole('button', { name: 'fake load' }));
 
-    expect(mapView.closest('[inert]')).toBeNull();
+    await waitFor(() => expect(mapView.closest('[inert]')).toBeNull());
   });
 
   it('renders the technology filter, usable while the map loads', async () => {
@@ -115,5 +132,66 @@ describe('AntennaMap', () => {
     expect(screen.queryByTestId('map-view')).not.toBeInTheDocument();
     expect(screen.queryByRole('progressbar')).not.toBeInTheDocument();
     expect(screen.queryByRole('group', { name: 'Antennas' })).not.toBeInTheDocument();
+  });
+
+  it('passes the points of the checked technologies to the map', async () => {
+    render(<AntennaMap />, { initialEntries: ['/?tech=dab'] });
+
+    await waitFor(() => expect(mocks.props?.points).toEqual(MAP_RESPONSES['DAB+'].data));
+    expect(mocks.props?.technologies).toEqual(['dab']);
+  });
+
+  it('keeps the spinner, labelled for the data, while the antennas load', async () => {
+    const user = userEvent.setup();
+    let started = false;
+    mockMap(async () => {
+      started = true;
+      await delay('infinite');
+      return HttpResponse.json({});
+    });
+    render(<AntennaMap />);
+
+    await user.click(await screen.findByRole('button', { name: 'fake load' }));
+    await waitFor(() => expect(started).toBe(true));
+
+    expect(screen.getByRole('progressbar', { name: 'Loading antennas…' })).toBeInTheDocument();
+    expect(screen.getByTestId('map-view').closest('[inert]')).not.toBeNull();
+    // The filter stays usable meanwhile.
+    expect(screen.getByRole('checkbox', { name: 'TV' })).toBeEnabled();
+  });
+
+  it('shows the data error card and refetches on retry without remounting the map', async () => {
+    const user = userEvent.setup();
+    mockMap(() => HttpResponse.json({ status: 'error' }, { status: 500 }));
+    render(<AntennaMap />);
+    await user.click(await screen.findByRole('button', { name: 'fake load' }));
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'The antenna data could not be loaded.'
+    );
+    expect(screen.queryByRole('progressbar')).not.toBeInTheDocument();
+    expect(screen.queryByRole('group', { name: 'Antennas' })).not.toBeInTheDocument();
+    expect(screen.getByTestId('map-view').closest('[inert]')).not.toBeNull();
+
+    server.resetHandlers();
+    await user.click(screen.getByRole('button', { name: 'Retry' }));
+
+    await waitFor(() => expect(screen.queryByRole('alert')).not.toBeInTheDocument());
+    await waitFor(() => expect(mocks.props?.points.features.length).toBeGreaterThan(0));
+    expect(screen.getByRole('group', { name: 'Antennas' })).toBeInTheDocument();
+    expect(mocks.mounts).toBe(1);
+  });
+
+  it('does not fetch antennas when the token is missing', async () => {
+    vi.stubEnv('VITE_MAPBOX_TOKEN', '');
+    const requests: string[] = [];
+    server.events.on('request:start', ({ request }) => {
+      requests.push(request.url);
+    });
+    render(<AntennaMap />);
+
+    await new Promise((resolve) => setTimeout(resolve, 20));
+
+    expect(requests).toEqual([]);
   });
 });

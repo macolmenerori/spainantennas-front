@@ -7,11 +7,13 @@ import { useTheme } from '@mui/material/styles';
 import Typography from '@mui/material/Typography';
 
 interface MapErrorCardProps {
+  /** What failed, e.g. the map itself or its data. */
+  message: string;
   onRetry: () => void;
 }
 
-/** Centered card shown when the map fails to load, with a retry action. */
-export function MapErrorCard({ onRetry }: MapErrorCardProps): React.JSX.Element {
+/** Centered card shown when the map or its data fails to load, with a retry action. */
+export function MapErrorCard({ message, onRetry }: MapErrorCardProps): React.JSX.Element {
   const { t } = useTranslation();
   const theme = useTheme();
 
@@ -39,7 +41,7 @@ export function MapErrorCard({ onRetry }: MapErrorCardProps): React.JSX.Element 
       }}
     >
       <Typography variant="body" sx={{ color: 'text.primary' }}>
-        {t('map.error')}
+        {message}
       </Typography>
       <Button
         variant="outlined"

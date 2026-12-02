@@ -21,6 +21,8 @@ interface SaColors {
   switchKnob: string;
   /** 2px ring around map markers. */
   markerRing: string;
+  /** Soft shadow under map markers and clusters (DESIGN.md §6.8). */
+  markerShadow: string;
 }
 
 interface SaAntennaColors {
@@ -91,7 +93,8 @@ const light: ModeTokens = {
       checkBorder: '#9AA4B2',
       switchTrack: '#DCE1E8',
       switchKnob: '#FFFFFF',
-      markerRing: '#FFFFFF'
+      markerRing: '#FFFFFF',
+      markerShadow: 'rgba(0, 0, 0, 0.25)'
     },
     antenna: { radio: '#D4A106', tv: '#1E9E5A', dab: '#3B6FF0' },
     shadowFloat: '0 1px 2px rgba(16, 24, 40, 0.06), 0 4px 14px rgba(16, 24, 40, 0.07)',
@@ -115,7 +118,8 @@ const dark: ModeTokens = {
       checkBorder: '#6E7E94',
       switchTrack: '#7AA7FF',
       switchKnob: '#1E2A3A',
-      markerRing: '#1E2A3A'
+      markerRing: '#1E2A3A',
+      markerShadow: 'rgba(0, 0, 0, 0.25)'
     },
     antenna: { radio: '#F2C94C', tv: '#4CC38A', dab: '#7AA7FF' },
     shadowFloat: '0 1px 2px rgba(5, 10, 20, 0.3), 0 6px 18px rgba(5, 10, 20, 0.28)',

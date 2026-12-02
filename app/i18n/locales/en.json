@@ -17,9 +17,11 @@
   "language": "Language",
   "map": {
     "ariaLabel": "Antenna map",
+    "dataError": "The antenna data could not be loaded.",
     "error": "The map could not be loaded.",
     "h1": "Antenna map of Spain",
     "loading": "Loading map…",
+    "loadingData": "Loading antennas…",
     "retry": "Retry",
     "zoomIn": "Zoom in",
     "zoomOut": "Zoom out"
