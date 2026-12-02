@@ -31,6 +31,16 @@ interface SaAntennaColors {
   dab: string;
 }
 
+/**
+ * Placement status (badge text; the badge fill is the same color at low alpha). The
+ * active green leans yellow so it never reads as the TV marker green.
+ */
+interface SaStatusColors {
+  active: string;
+  inactive: string;
+  unknown: string;
+}
+
 interface SaRadii {
   sm: number;
   md: number;
@@ -56,6 +66,7 @@ interface SaZIndex {
 interface SaTokens {
   colors: SaColors;
   antenna: SaAntennaColors;
+  status: SaStatusColors;
   shadowFloat: string;
   radii: SaRadii;
   motion: SaMotion;
@@ -97,6 +108,7 @@ const light: ModeTokens = {
       markerShadow: 'rgba(0, 0, 0, 0.25)'
     },
     antenna: { radio: '#D4A106', tv: '#1E9E5A', dab: '#3B6FF0' },
+    status: { active: '#2A6E1B', inactive: '#B42318', unknown: '#566170' },
     shadowFloat: '0 1px 2px rgba(16, 24, 40, 0.06), 0 4px 14px rgba(16, 24, 40, 0.07)',
     radii,
     motion,
@@ -122,6 +134,7 @@ const dark: ModeTokens = {
       markerShadow: 'rgba(0, 0, 0, 0.25)'
     },
     antenna: { radio: '#F2C94C', tv: '#4CC38A', dab: '#7AA7FF' },
+    status: { active: '#9BD66A', inactive: '#FF9A91', unknown: '#AFBCCC' },
     shadowFloat: '0 1px 2px rgba(5, 10, 20, 0.3), 0 6px 18px rgba(5, 10, 20, 0.28)',
     radii,
     motion,

@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import Map, {
   AttributionControl,
@@ -12,14 +12,17 @@ import Map, {
 
 import Box from '@mui/material/Box';
 import { useTheme } from '@mui/material/styles';
-import type { GeoJSONSource } from 'mapbox-gl';
+import type { GeoJSONSource, PointLike } from 'mapbox-gl';
 
+import { MAX_PLACEMENT_IDS } from '@/hooks/usePlacements';
 import {
   ANTENNA_SOURCE,
   CLUSTER_LAYER,
   clusterCountLayer,
   clusterLayer,
+  POINT_LAYER,
   pointLayer,
+  selectedLayer,
   shadowLayer
 } from '@/lib/mapLayers';
 import type { Technology } from '@/lib/technologies';
@@ -27,6 +30,7 @@ import type { MapFeatureCollection } from '@/lib/types';
 import type { ThemeMode } from '@/ui/theme';
 import { useThemeMode } from '@/ui/ThemeModeProvider';
 
+import { PlacementDetails } from './PlacementDetails/PlacementDetails';
 import { ZoomControl } from './ZoomControl/ZoomControl';
 
 // Peninsula + Balearics [SW, NE]. The Canaries are left out on purpose.
@@ -42,6 +46,19 @@ const MAX_ZOOM = 18;
 // Placements on the exact same spot never separate, whatever the zoom.
 const CLUSTER_MAX_ZOOM = 13;
 const CLUSTER_RADIUS = 50;
+
+// Markers are ~14px across, far below a 44px touch target: a click or tap within this
+// many pixels of one still opens it.
+const HIT_PADDING = 12;
+
+const NO_IDS: readonly string[] = [];
+
+/** The spot whose details are open: its placements and their shared coordinates. */
+interface Selection {
+  ids: string[];
+  /** `[lon, lat]` */
+  coordinates: [number, number];
+}
 
 function getStyleUrl(mode: ThemeMode): string {
   return mode === 'dark' ? 'mapbox://styles/mapbox/dark-v11' : 'mapbox://styles/mapbox/light-v11';
@@ -73,7 +90,24 @@ export default function MapView({
   const { mode } = useThemeMode();
   const mapRef = useRef<MapRef>(null);
   const loadedRef = useRef(false);
-  const [overCluster, setOverCluster] = useState(false);
+  const [overFeature, setOverFeature] = useState(false);
+  const [selection, setSelection] = useState<Selection | null>(null);
+
+  // Any filter change closes the details (adjusting state while rendering, not in an effect).
+  const technologiesKey = technologies.join(',');
+  const [openedWith, setOpenedWith] = useState(technologiesKey);
+  if (openedWith !== technologiesKey) {
+    setOpenedWith(technologiesKey);
+    setSelection(null);
+  }
+
+  // Exact source coordinates by placement id: rendered features only carry tile-rounded ones.
+  const coordinatesById = useMemo(() => {
+    const byId = new globalThis.Map<string, [number, number]>();
+    for (const feature of points.features)
+      byId.set(feature.properties.id, feature.geometry.coordinates);
+    return byId;
+  }, [points]);
 
   const language = i18n.resolvedLanguage ?? 'es';
   const ariaLabel = t('map.ariaLabel');
@@ -112,19 +146,67 @@ export default function MapView({
     console.error(event.error);
   }
 
-  // `interactiveLayerIds` limits `event.features` to clusters: zoom in until it splits.
-  function handleClick(event: MapMouseEvent): void {
-    const cluster = event.features?.[0];
-    const clusterId = cluster?.properties?.cluster_id as number | undefined;
-    if (cluster?.geometry.type !== 'Point' || clusterId === undefined) return;
+  const closeDetails = useCallback((returnFocus: boolean): void => {
+    setSelection(null);
+    if (returnFocus) mapRef.current?.getCanvas().focus();
+  }, []);
 
+  /**
+   * Placements on the spot nearest the click, within `HIT_PADDING` pixels. Placements on
+   * the exact same spot never separate, so all of them are taken.
+   */
+  function pickSpot(event: MapMouseEvent): Selection | null {
     const map = event.target;
-    const center = cluster.geometry.coordinates as [number, number];
-    const source = map.getSource<GeoJSONSource>(ANTENNA_SOURCE);
-    source?.getClusterExpansionZoom(clusterId, (error, zoom) => {
-      if (error || zoom == null) return;
-      map.easeTo({ center, zoom });
-    });
+    const { x, y } = event.point;
+    const box: [PointLike, PointLike] = [
+      [x - HIT_PADDING, y - HIT_PADDING],
+      [x + HIT_PADDING, y + HIT_PADDING]
+    ];
+    const hits = map.queryRenderedFeatures(box, { layers: [POINT_LAYER] });
+
+    let nearest: [number, number] | undefined;
+    let nearestDistance = Infinity;
+    const located: { id: string; coordinates: [number, number] }[] = [];
+    for (const hit of hits) {
+      const id = hit.properties?.id as string | undefined;
+      const coordinates = id === undefined ? undefined : coordinatesById.get(id);
+      if (id === undefined || coordinates === undefined) continue;
+      located.push({ id, coordinates });
+
+      const projected = map.project(coordinates);
+      const distance = Math.hypot(projected.x - x, projected.y - y);
+      if (distance < nearestDistance) {
+        nearestDistance = distance;
+        nearest = coordinates;
+      }
+    }
+    if (!nearest) return null;
+
+    const [lon, lat] = nearest;
+    const ids = located
+      .filter(({ coordinates }) => coordinates[0] === lon && coordinates[1] === lat)
+      .map(({ id }) => id);
+    return { ids: [...new Set(ids)].slice(0, MAX_PLACEMENT_IDS), coordinates: nearest };
+  }
+
+  // A cluster zooms in until it splits; a point (or a near miss) opens its spot's details;
+  // anything else closes them.
+  function handleClick(event: MapMouseEvent): void {
+    const cluster = event.features?.find((feature) => feature.properties?.cluster_id !== undefined);
+    const clusterId = cluster?.properties?.cluster_id as number | undefined;
+    if (cluster?.geometry.type === 'Point' && clusterId !== undefined) {
+      setSelection(null);
+      const map = event.target;
+      const center = cluster.geometry.coordinates as [number, number];
+      const source = map.getSource<GeoJSONSource>(ANTENNA_SOURCE);
+      source?.getClusterExpansionZoom(clusterId, (error, zoom) => {
+        if (error || zoom == null) return;
+        map.easeTo({ center, zoom });
+      });
+      return;
+    }
+
+    setSelection(pickSpot(event));
   }
 
   return (
@@ -165,10 +247,10 @@ export default function MapView({
         pitchWithRotate={false}
         touchPitch={false}
         attributionControl={false}
-        interactiveLayerIds={[CLUSTER_LAYER]}
-        cursor={overCluster ? 'pointer' : undefined}
-        onMouseEnter={() => setOverCluster(true)}
-        onMouseLeave={() => setOverCluster(false)}
+        interactiveLayerIds={[CLUSTER_LAYER, POINT_LAYER]}
+        cursor={overFeature ? 'pointer' : undefined}
+        onMouseEnter={() => setOverFeature(true)}
+        onMouseLeave={() => setOverFeature(false)}
         onClick={handleClick}
         onLoad={handleLoad}
         onError={handleError}
@@ -185,9 +267,19 @@ export default function MapView({
           <Layer {...clusterLayer(theme)} />
           <Layer {...clusterCountLayer(theme)} />
           <Layer {...pointLayer(theme, technologies)} />
+          <Layer {...selectedLayer(theme, selection?.ids ?? NO_IDS)} />
         </Source>
         <AttributionControl position="bottom-left" />
         <ZoomControl />
+        {selection && (
+          <PlacementDetails
+            ids={selection.ids}
+            longitude={selection.coordinates[0]}
+            latitude={selection.coordinates[1]}
+            technologies={technologies}
+            onClose={closeDetails}
+          />
+        )}
       </Map>
     </Box>
   );

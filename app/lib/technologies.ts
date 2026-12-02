@@ -43,3 +43,8 @@ export function serializeTechnologies(selected: readonly Technology[]): string |
   const ordered = TECHNOLOGIES.filter((tech) => selected.includes(tech));
   return ordered.length === TECHNOLOGIES.length ? null : ordered.join(',');
 }
+
+/** The map technology of an API technology value. `AM-LW` has none. */
+export function technologyFromApi(value: TransmitterTechnology): Technology | undefined {
+  return TECHNOLOGIES.find((tech) => TECHNOLOGY_INFO[tech].apiValue === value);
+}

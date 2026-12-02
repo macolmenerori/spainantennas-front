@@ -109,6 +109,16 @@ Antenna types are color-coded. These colors appear **only** in map markers and i
 | TV (TDT)          | `--color-tv`    | `#1E9E5A` (green)  | `#4CC38A` |
 | DAB (DAB+)        | `--color-dab`   | `#3B6FF0` (blue)   | `#7AA7FF` |
 
+### 3.2.1 Placement status colors
+
+Used only by the status badge in antenna details (§6.11): text in the color, on a fill of the same color at 14% alpha. Every pair is ≥ 4.5:1 against its tint on `--color-surface`. The active green leans yellow so it never reads as the TV green.
+
+| Status   | Token                     | Light             | Dark      |
+| -------- | ------------------------- | ----------------- | --------- |
+| Active   | `--color-status-active`   | `#2A6E1B` (green) | `#9BD66A` |
+| Inactive | `--color-status-inactive` | `#B42318` (red)   | `#FF9A91` |
+| Unknown  | `--color-status-unknown`  | `#566170` (gray)  | `#AFBCCC` |
+
 ### 3.3 Map placeholder / map palette
 
 The real map uses Mapbox's built-in styles, matched to the theme:
@@ -145,6 +155,9 @@ Switch the map style together with the app theme. If customizing those styles (o
   --color-radio: #d4a106;
   --color-tv: #1e9e5a;
   --color-dab: #3b6ff0;
+  --color-status-active: #2a6e1b;
+  --color-status-inactive: #b42318;
+  --color-status-unknown: #566170;
   --shadow-float: 0 1px 2px rgba(16, 24, 40, 0.06), 0 4px 14px rgba(16, 24, 40, 0.07);
   color-scheme: light;
 }
@@ -165,6 +178,9 @@ Switch the map style together with the app theme. If customizing those styles (o
   --color-radio: #f2c94c;
   --color-tv: #4cc38a;
   --color-dab: #7aa7ff;
+  --color-status-active: #9bd66a;
+  --color-status-inactive: #ff9a91;
+  --color-status-unknown: #afbccc;
   --shadow-float: 0 1px 2px rgba(5, 10, 20, 0.3), 0 6px 18px rgba(5, 10, 20, 0.28);
   color-scheme: dark;
 }
@@ -374,9 +390,20 @@ Checkboxes are always accent blue when checked, regardless of antenna type.
 - Section headings `display-md` (Michroma 16px), margin `48px 0 16px`.
 - Links: `--color-accent`, underlined, `text-underline-offset: 3px`.
 
-### 6.11 Popups / tooltips (future)
+### 6.11 Antenna details
 
-If antenna popups are added, they follow the card recipe: `--color-surface`, radius 4px, `--shadow-float`, padding 12–16px, no border. Title in Saira 600 14px; type shown as a dial label with its color dot; details in Saira 13px `--color-text-muted`.
+Clicking or tapping an unclustered marker (within 12px of it) opens the details of every placement on that exact spot.
+
+- **Container.** From `md` up: a popup anchored to the marker with Mapbox's tip, recolored to `--color-surface`, offset 14px, 420px wide. It opens on the side of the marker with more room (below or above, shifted sideways near the left and right edges) and is no taller than that room minus a 16px margin, between 160px and 520px; the map never moves to make room. Below `md`: a bottom sheet over the map, full width, max height 60dvh, top corners radius 4px, safe-area insets respected. Both follow the card recipe: `--color-surface`, radius 4px, `--shadow-float`, padding 16px, no border. The content scrolls; the close button stays put.
+- **Close button.** Top-right, Lucide `x` 16px in `--color-text-muted` (`--color-text` on hover), 36px (44px on phones), `aria-label` "Close details".
+- **Selected marker.** A 2px `--color-accent` ring at radius 9px around the marker (a 2px gap outside its own ring). It goes away on close.
+- **Sections.** One per placement, separated by a 1px `--color-border` line with 16px above and below. Order: active, unknown, inactive. In each, from top to bottom (12px apart):
+  1. Title: the site operator, Saira 600 14px, `--color-text`. "Unknown operator" when unknown.
+  2. Status badge: dial-label text (Saira 600 11px, uppercase, tracking 0.16em) in the status color (§3.2.1), on the same color at 14% alpha, padding 3px 8px, radius 4px.
+  3. Location: Lucide `map-pin` 14px, then `40.41678, -3.70379 · 667 m` in Saira 13px `--color-text-muted`, tabular figures. Coordinates always use 5 decimals and a dot.
+  4. Transmitters: a table in Saira 13px `--color-text`. Headers in dial-label style (Saira 500 11px, uppercase, tracking 0.12em, `--color-text-muted`), short words (`TECH · FREQ · STATION · BROADCASTER` / `TEC. · FREC. · EMISORA · RADIODIFUSOR`). Technology is an 8px color dot (§3.2) plus the label in the same dial-label style. 1px `--color-border` lines between rows. Technology and frequency never wrap; names wrap. Unknown names show "Unknown" in `--color-text-muted`; a missing frequency shows `—`.
+  5. Source: a `SOURCE` dial label, then the text in `fine` (Saira 11px) `--color-text-muted`, clamped to 3 lines with a "Show more" / "Show less" toggle in `--color-accent`. URLs are `--color-accent` links.
+- **States.** While loading, a 24px accent spinner centered in the card. On failure, a 13px message and an outlined Retry button (as in the map error card).
 
 ### 6.12 Filter button (mobile)
 
@@ -420,6 +447,30 @@ Supported languages: **ES** and **EN**. All UI strings come from translation fil
 | filter.close (aria) | Hide filters | Ocultar filtros |
 | theme.toggle (aria) | Dark mode    | Modo oscuro     |
 | language (aria)     | Language     | Idioma          |
+
+Antenna details (`details.*`):
+
+| Key                           | EN               | ES                    |
+| ----------------------------- | ---------------- | --------------------- |
+| details.title (aria)          | Antenna details  | Detalles de la antena |
+| details.close (aria)          | Close details    | Cerrar detalles       |
+| details.unknownOperator       | Unknown operator | Operador desconocido  |
+| details.unknown               | Unknown          | Desconocido           |
+| details.status.active         | Active           | Activo                |
+| details.status.inactive       | Inactive         | Inactivo              |
+| details.status.unknown        | Unknown          | Desconocido           |
+| details.location (hidden)     | Location         | Ubicación             |
+| details.transmitters (hidden) | Transmitters     | Transmisores          |
+| details.columns.tech          | Tech             | Tec.                  |
+| details.columns.freq          | Freq             | Frec.                 |
+| details.columns.station       | Station          | Emisora               |
+| details.columns.broadcaster   | Broadcaster      | Radiodifusor          |
+| details.tvChannel             | Ch {{channel}}   | Canal {{channel}}     |
+| details.source                | Source           | Fuente                |
+| details.showMore              | Show more        | Mostrar más           |
+| details.showLess              | Show less        | Mostrar menos         |
+
+`details.columnsFull.*` holds the full header words for screen readers (Technology / Tecnología, Frequency / Frecuencia, …).
 
 ---
 

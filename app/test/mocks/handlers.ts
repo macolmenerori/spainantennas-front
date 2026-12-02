@@ -1,12 +1,13 @@
 import { http, HttpResponse, type RequestHandler } from 'msw';
 
 import { API_V1 } from '@/lib/fetcher';
-import type { MapResponse } from '@/lib/types';
+import type { MapResponse, PlacementListResponse } from '@/lib/types';
 
 import mapAmMw from './mockData/map-am-mw.json';
 import mapDab from './mockData/map-dab.json';
 import mapFm from './mockData/map-fm.json';
 import mapTdt from './mockData/map-tdt.json';
+import placements from './mockData/placements.json';
 
 /**
  * Trimmed real `GET /map?technology=X` responses, keyed by the API value. The data has
@@ -19,6 +20,13 @@ export const MAP_RESPONSES = {
   'AM-MW': mapAmMw as MapResponse,
   FM: mapFm as MapResponse
 };
+
+/**
+ * Trimmed real placements (`GET /placement`) for some of the `/map` ids: the three on one
+ * spot in the Basque Country (two TDT, one FM), the DAB+ and FM pair in Madrid, an AM-MW
+ * site and the TDT site marked FM (an FM transmitter was added to it to match).
+ */
+export const PLACEMENTS = placements as PlacementListResponse;
 
 function isMockedTechnology(value: string | null): value is keyof typeof MAP_RESPONSES {
   return value !== null && Object.hasOwn(MAP_RESPONSES, value);
@@ -49,5 +57,17 @@ export const handlers: RequestHandler[] = [
       },
       { status: 400 }
     );
+  }),
+
+  // `?id=a,b,c`: the matching placements, in id order, as the backend returns them.
+  http.get(`${API_V1}/placement`, ({ request }) => {
+    const ids = new URL(request.url).searchParams.get('id')?.split(',') ?? [];
+    const results = PLACEMENTS.results.filter((placement) => ids.includes(placement._id));
+    return HttpResponse.json({
+      ...PLACEMENTS,
+      total: results.length,
+      totalPages: results.length > 0 ? 1 : 0,
+      results
+    } satisfies PlacementListResponse);
   })
 ];

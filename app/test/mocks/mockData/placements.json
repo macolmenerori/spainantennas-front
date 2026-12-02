@@ -1,0 +1,294 @@
+{
+  "status": "success",
+  "page": 1,
+  "perPage": 100,
+  "totalPages": 1,
+  "total": 7,
+  "results": [
+    {
+      "_id": "6afc2a6ebfb586e66aadd67c",
+      "status": "unknown",
+      "siteOperator": "Cellnex Telecom",
+      "location": {
+        "lat": 40.41678,
+        "lon": -3.70351,
+        "altM": 666
+      },
+      "postcode": "28013",
+      "transmitters": [
+        {
+          "type": "radio",
+          "technology": "DAB+",
+          "frequencykHz": null,
+          "stationName": "RNE DAB+ (block not stated): Radio Nacional, Radio Clásica, Radio 3, Radio 5",
+          "broadcaster": "RNE (RTVE)",
+          "powerKw": null,
+          "source": "https://www.worlddab.org/countries/spain (fetched 2026-11-04); launch 2024-02-13; block/frequency and power not state...",
+          "_id": "6afc2a6ebfb586e66aadd67d"
+        }
+      ],
+      "lastUpdate": "2026-11-04T12:00:00.000Z",
+      "source": "https://www.worlddab.org/countries/spain (fetched 2026-11-04); location as stated: city only; coord confidence: low (Nominatim administrative point 'Madrid (RNE DAB+)', not mast); status unknown: city-level launch news 2024-2025, no on-air check 2026"
+    },
+    {
+      "_id": "6b001b800c3432a203c13e9f",
+      "status": "inactive",
+      "siteOperator": "unknown",
+      "location": {
+        "lat": 40.4852,
+        "lon": -3.8744,
+        "altM": 732
+      },
+      "postcode": "28220",
+      "transmitters": [
+        {
+          "type": "radio",
+          "technology": "AM-MW",
+          "frequencykHz": 585,
+          "stationName": "Radio Nacional",
+          "broadcaster": "RTVE",
+          "powerKw": 600,
+          "source": "BOE RD 765/1993; IberiaDX 2022; rne.es",
+          "_id": "6b001b800c3432a203c13ea0"
+        },
+        {
+          "type": "radio",
+          "technology": "AM-MW",
+          "frequencykHz": 657,
+          "stationName": "Radio 5",
+          "broadcaster": "RTVE",
+          "powerKw": 100,
+          "source": "BOE RD 765/1993; IberiaDX 2022; rne.es",
+          "_id": "6b001b800c3432a203c13ea1"
+        }
+      ],
+      "lastUpdate": "2026-10-31T11:23:19.000Z",
+      "source": "BOE RD 765/1993; IberiaDX 2022; RTVE 2025-11-18; OSM Nominatim; Open-Meteo; en.wikipedia; coord confidence: high"
+    },
+    {
+      "_id": "6b001c07d9ad5217ff19d0d3",
+      "status": "active",
+      "siteOperator": "unknown",
+      "location": {
+        "lat": 43.18428,
+        "lon": -2.47327,
+        "altM": 134
+      },
+      "postcode": "20600",
+      "transmitters": [
+        {
+          "type": "radio",
+          "technology": "FM",
+          "frequencykHz": 97000,
+          "stationName": "Euskadi Irratia",
+          "broadcaster": "EITB",
+          "powerKw": 0.925,
+          "source": "Ministry FM list (autonomico) https://digital.gob.es/content/dam/portal-mtdfp/avance-digital/telecomunicacion-e-infra...",
+          "_id": "6b001c07d9ad5217ff19d0d4"
+        }
+      ],
+      "lastUpdate": "2026-11-03T20:19:21.000Z",
+      "source": "Ministry FM list (autonomico) https://digital.gob.es/content/dam/portal-mtdfp/avance-digital/telecomunicacion-e-infraestructuras-digitales/areas_interes/espectro-radioelectrico/radiodifusion-fm/fmautonomico/emisorasfmautonomicasdelpaisvasco.xlsx: site 'EIBAR' (Gipuzkoa); Ministry list gives no coordinates for regional public stations; position from OSM Nominatim search 'Eibar, Gipuzkoa' (boundary/administrative); coord confidence: low (OSM place/municipality point, not the mast); digital.gob.es FM lists (Ministerio para la Transformación Digital): fm-local, fm-autonomico, fm-municipal; licence lists, not on-air logs, undated; altM: Open-Meteo elevation API; postcode: OSM Nominatim search result address"
+    },
+    {
+      "_id": "6b001c07d9ad5217ff19d807",
+      "status": "active",
+      "siteOperator": "unknown",
+      "location": {
+        "lat": 40.41678,
+        "lon": -3.70351,
+        "altM": 666
+      },
+      "postcode": "28013",
+      "transmitters": [
+        {
+          "type": "radio",
+          "technology": "FM",
+          "frequencykHz": 106000,
+          "stationName": "Onda Madrid",
+          "broadcaster": "Radio Televisión Madrid (Telemadrid)",
+          "powerKw": null,
+          "source": "not in Ministry FM lists (licensed by the autonomous community after the lists, a relay, or listed under another loca...",
+          "_id": "6b001c07d9ad5217ff19d808"
+        }
+      ],
+      "lastUpdate": "2026-11-03T20:19:21.000Z",
+      "source": "Site not in Ministry FM lists; place 'Comunidad de Madrid (centro emisor secundario)' (Madrid) as given by the station/network source; position from OSM Nominatim search 'Comunidad de Madrid, Madrid' (boundary/administrative); coord confidence: low (OSM place/municipality point, not the mast); transmitters grouped by source place name, real masts may differ; altM: Open-Meteo elevation API; post..."
+    },
+    {
+      "_id": "6b001e165806f432de60ffd2",
+      "status": "active",
+      "siteOperator": "Cellnex",
+      "location": {
+        "lat": 43.205831,
+        "lon": -6.6209,
+        "altM": 894
+      },
+      "postcode": "33800",
+      "transmitters": [
+        {
+          "type": "TV",
+          "technology": "TDT",
+          "frequencykHz": 586000,
+          "stationName": "Squirrel",
+          "broadcaster": "Net Televisión",
+          "powerKw": null,
+          "source": "Multiplex MPE1, UHF ch 35; Principado de Asturias 'Centros y canales por centro 2026' (19/02/2026): cell for this cen...",
+          "_id": "6b001e165806f432de60ffdf"
+        },
+        {
+          "type": "TV",
+          "technology": "TDT",
+          "frequencykHz": 562000,
+          "stationName": "Antena 3",
+          "broadcaster": "Atresmedia Televisión",
+          "powerKw": null,
+          "source": "Multiplex MPE2, UHF ch 32; Principado de Asturias 'Centros y canales por centro 2026' (19/02/2026): cell for this cen...",
+          "_id": "6b001e165806f432de60ffdb"
+        },
+        {
+          "type": "TV",
+          "technology": "TDT",
+          "frequencykHz": 530000,
+          "stationName": "Cuatro",
+          "broadcaster": "Mediaset España",
+          "powerKw": null,
+          "source": "Multiplex MPE3, UHF ch 28; Principado de Asturias 'Centros y canales por centro 2026' (19/02/2026): cell for this cen...",
+          "_id": "6b001e165806f432de60ffd7"
+        },
+        {
+          "type": "TV",
+          "technology": "TDT",
+          "frequencykHz": 522000,
+          "stationName": "Boing",
+          "broadcaster": "Mediaset España",
+          "powerKw": null,
+          "source": "Multiplex MPE4, UHF ch 27; Principado de Asturias 'Centros y canales por centro 2026' (19/02/2026): cell for this cen...",
+          "_id": "6b001e165806f432de60ffd3"
+        },
+        {
+          "type": "radio",
+          "technology": "FM",
+          "frequencykHz": 88300,
+          "stationName": "unknown",
+          "broadcaster": "unknown (not stated by source)",
+          "powerKw": null,
+          "source": "Test fixture: added FM transmitter",
+          "_id": "6b001e165806f432de60fff0"
+        }
+      ],
+      "lastUpdate": "2026-11-04T12:00:00.000Z",
+      "source": "Site: Besullo (concejo Allande). Principado de Asturias, Servicio de Telecomunicaciones, PDF 'Centros y canales por centro-2026' dated 19/02/2026 (asturias.es/documents/4911212/4919726/Centros+y+canales+por+centro-2026.pdf; page asturias.es 'tdt-difusion-adecuacion-4g-5g'): government list, not an on-air log, so status 'active' means the channels are listed as in service in Feb-2026 (blank cell..."
+    },
+    {
+      "_id": "6b001e175806f432de618e77",
+      "status": "unknown",
+      "siteOperator": "unknown",
+      "location": {
+        "lat": 43.18428,
+        "lon": -2.47327,
+        "altM": 134
+      },
+      "postcode": "20600",
+      "transmitters": [
+        {
+          "type": "TV",
+          "technology": "TDT",
+          "frequencykHz": 474000,
+          "stationName": "FDF",
+          "broadcaster": "Mediaset España",
+          "powerKw": 0.005,
+          "source": "Mux MPE3, UHF ch 21 (474 MHz). Transmitter from Ministry station list \"Múltiple Privado de cobertura Estatal 3\" (digi...",
+          "_id": "6b001e175806f432de618e84"
+        },
+        {
+          "type": "TV",
+          "technology": "TDT",
+          "frequencykHz": 610000,
+          "stationName": "Antena 3",
+          "broadcaster": "Atresmedia Televisión",
+          "powerKw": 0.005,
+          "source": "Mux MPE2, UHF ch 38 (610 MHz). Transmitter from Ministry station list \"Múltiple Privado de cobertura Estatal 2\" (digi...",
+          "_id": "6b001e175806f432de618e80"
+        },
+        {
+          "type": "TV",
+          "technology": "TDT",
+          "frequencykHz": 594000,
+          "stationName": "Squirrel",
+          "broadcaster": "Net Televisión",
+          "powerKw": 0.005,
+          "source": "Mux MPE1, UHF ch 36 (594 MHz). Transmitter from Ministry station list \"Múltiple Privado de cobertura Estatal 1\" (digi...",
+          "_id": "6b001e175806f432de618e7c"
+        },
+        {
+          "type": "TV",
+          "technology": "TDT",
+          "frequencykHz": 586000,
+          "stationName": "ETB 1 ON",
+          "broadcaster": "EITB",
+          "powerKw": 0.005,
+          "source": "Mux MAUT-PVA, UHF ch 35 (586 MHz). Transmitter from Ministry station list \"Múltiple Digital de cobertura autonómica d...",
+          "_id": "6b001e175806f432de618e78"
+        }
+      ],
+      "lastUpdate": "2026-11-04T12:00:00.000Z",
+      "source": "Site \"EIBAR-AGINAGA\" (Gipuzkoa). ministry centre: EIBAR-AGINAGA (Gipuzkoa). status unknown: listed only in the Ministry TD station lists (digital.gob.es, fetched 2026-11-04), which are planned-station lists \"a título informativo, puede no ser exhaustiva\" and not an on-air log; no 2026 operator or government page was found confirming this transmitter. coord confidence: low; coordinates: es.wikip..."
+    },
+    {
+      "_id": "6b001e175806f432de618e90",
+      "status": "unknown",
+      "siteOperator": "unknown",
+      "location": {
+        "lat": 43.18428,
+        "lon": -2.47327,
+        "altM": 134
+      },
+      "postcode": "20600",
+      "transmitters": [
+        {
+          "type": "TV",
+          "technology": "TDT",
+          "frequencykHz": 474000,
+          "stationName": "FDF",
+          "broadcaster": "Mediaset España",
+          "powerKw": 0.038,
+          "source": "Mux MPE3, UHF ch 21 (474 MHz). Transmitter from Ministry station list \"Múltiple Privado de cobertura Estatal 3\" (digi...",
+          "_id": "6b001e175806f432de618e9d"
+        },
+        {
+          "type": "TV",
+          "technology": "TDT",
+          "frequencykHz": 610000,
+          "stationName": "Antena 3",
+          "broadcaster": "Atresmedia Televisión",
+          "powerKw": 0.038,
+          "source": "Mux MPE2, UHF ch 38 (610 MHz). Transmitter from Ministry station list \"Múltiple Privado de cobertura Estatal 2\" (digi...",
+          "_id": "6b001e175806f432de618e99"
+        },
+        {
+          "type": "TV",
+          "technology": "TDT",
+          "frequencykHz": 594000,
+          "stationName": "Squirrel",
+          "broadcaster": "Net Televisión",
+          "powerKw": 0.038,
+          "source": "Mux MPE1, UHF ch 36 (594 MHz). Transmitter from Ministry station list \"Múltiple Privado de cobertura Estatal 1\" (digi...",
+          "_id": "6b001e175806f432de618e95"
+        },
+        {
+          "type": "TV",
+          "technology": "TDT",
+          "frequencykHz": 690000,
+          "stationName": "ETB 1 ON",
+          "broadcaster": "EITB",
+          "powerKw": 0.038,
+          "source": "Mux MAUT-PVA, UHF ch 48 (690 MHz). Transmitter from Ministry station list \"Múltiple Digital de cobertura autonómica d...",
+          "_id": "6b001e175806f432de618e91"
+        }
+      ],
+      "lastUpdate": "2026-11-04T12:00:00.000Z",
+      "source": "Site \"EIBAR-ARRATE\" (Gipuzkoa). ministry centre: EIBAR-ARRATE (Gipuzkoa). status unknown: listed only in the Ministry TD station lists (digital.gob.es, fetched 2026-11-04), which are planned-station lists \"a título informativo, puede no ser exhaustiva\" and not an on-air log; no 2026 operator or government page was found confirming this transmitter. coord confidence: low; coordinates: es.wikiped..."
+    }
+  ]
+}

@@ -14,6 +14,7 @@ export const SHADOW_LAYER = 'antenna-shadow';
 export const CLUSTER_LAYER = 'antenna-clusters';
 export const CLUSTER_COUNT_LAYER = 'antenna-cluster-count';
 export const POINT_LAYER = 'antenna-points';
+export const SELECTED_LAYER = 'antenna-selected';
 
 /** Layer specs go inside `<Source>`, which supplies `source`. */
 type CircleLayer = Omit<CircleLayerSpecification, 'source'>;
@@ -31,6 +32,8 @@ const CLUSTER_RADIUS: ExpressionSpecification = [
 ];
 const POINT_RADIUS = 5;
 const RING_WIDTH = 2;
+// The marker ring ends at 7px: the highlight starts 2px further out, leaving a gap.
+const SELECTED_RADIUS = 9;
 
 /**
  * DESIGN.md §6.8 `box-shadow: 0 1px 4px` under clusters and points, drawn as a blurred
@@ -126,6 +129,24 @@ export function pointLayer(theme: Theme, technologies: readonly Technology[]): C
       'circle-radius': POINT_RADIUS,
       'circle-stroke-width': RING_WIDTH,
       'circle-stroke-color': theme.sa.colors.markerRing
+    }
+  };
+}
+
+/**
+ * Accent ring around the placements whose details are open. Always rendered, so the
+ * layer order never changes; with no ids it matches nothing.
+ */
+export function selectedLayer(theme: Theme, ids: readonly string[]): CircleLayer {
+  return {
+    id: SELECTED_LAYER,
+    type: 'circle',
+    filter: ['all', ['!', ['has', 'point_count']], ['in', ['get', 'id'], ['literal', [...ids]]]],
+    paint: {
+      'circle-radius': SELECTED_RADIUS,
+      'circle-opacity': 0,
+      'circle-stroke-width': RING_WIDTH,
+      'circle-stroke-color': theme.palette.primary.main
     }
   };
 }

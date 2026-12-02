@@ -8,6 +8,8 @@ import {
   POINT_LAYER,
   pointColor,
   pointLayer,
+  SELECTED_LAYER,
+  selectedLayer,
   SHADOW_LAYER,
   shadowLayer
 } from './mapLayers';
@@ -111,5 +113,34 @@ describe('layers', () => {
         'circle-stroke-color': theme.sa.colors.markerRing
       }
     });
+  });
+});
+
+describe('selectedLayer', () => {
+  it('rings the selected unclustered placements in the accent color', () => {
+    const layer = selectedLayer(theme, ['a', 'b']);
+
+    expect(layer).toMatchObject({
+      id: SELECTED_LAYER,
+      type: 'circle',
+      filter: [
+        'all',
+        ['!', ['has', 'point_count']],
+        ['in', ['get', 'id'], ['literal', ['a', 'b']]]
+      ],
+      paint: {
+        'circle-opacity': 0,
+        'circle-stroke-width': 2,
+        'circle-stroke-color': theme.palette.primary.main
+      }
+    });
+  });
+
+  it('matches nothing without a selection', () => {
+    expect(selectedLayer(theme, []).filter).toEqual([
+      'all',
+      ['!', ['has', 'point_count']],
+      ['in', ['get', 'id'], ['literal', []]]
+    ]);
   });
 });

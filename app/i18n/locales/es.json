@@ -5,6 +5,37 @@
   "common": {
     "appName": "SpainAntennas"
   },
+  "details": {
+    "close": "Cerrar detalles",
+    "columns": {
+      "broadcaster": "Radiodifusor",
+      "freq": "Frec.",
+      "station": "Emisora",
+      "tech": "Tec."
+    },
+    "columnsFull": {
+      "broadcaster": "Radiodifusor",
+      "freq": "Frecuencia",
+      "station": "Emisora",
+      "tech": "Tecnología"
+    },
+    "error": "No se pudieron cargar los detalles de la antena.",
+    "loading": "Cargando detalles…",
+    "location": "Ubicación",
+    "showLess": "Mostrar menos",
+    "showMore": "Mostrar más",
+    "source": "Fuente",
+    "status": {
+      "active": "Activo",
+      "inactive": "Inactivo",
+      "unknown": "Desconocido"
+    },
+    "title": "Detalles de la antena",
+    "transmitters": "Transmisores",
+    "tvChannel": "Canal {{channel}}",
+    "unknown": "Desconocido",
+    "unknownOperator": "Operador desconocido"
+  },
   "filter": {
     "amMw": "AM-MW",
     "close": "Ocultar filtros",

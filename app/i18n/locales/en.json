@@ -5,6 +5,37 @@
   "common": {
     "appName": "SpainAntennas"
   },
+  "details": {
+    "close": "Close details",
+    "columns": {
+      "broadcaster": "Broadcaster",
+      "freq": "Freq",
+      "station": "Station",
+      "tech": "Tech"
+    },
+    "columnsFull": {
+      "broadcaster": "Broadcaster",
+      "freq": "Frequency",
+      "station": "Station",
+      "tech": "Technology"
+    },
+    "error": "The antenna details could not be loaded.",
+    "loading": "Loading details…",
+    "location": "Location",
+    "showLess": "Show less",
+    "showMore": "Show more",
+    "source": "Source",
+    "status": {
+      "active": "Active",
+      "inactive": "Inactive",
+      "unknown": "Unknown"
+    },
+    "title": "Antenna details",
+    "transmitters": "Transmitters",
+    "tvChannel": "Ch {{channel}}",
+    "unknown": "Unknown",
+    "unknownOperator": "Unknown operator"
+  },
   "filter": {
     "amMw": "AM-MW",
     "close": "Hide filters",

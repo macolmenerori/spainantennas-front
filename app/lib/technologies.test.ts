@@ -1,4 +1,9 @@
-import { parseTechnologies, serializeTechnologies, TECHNOLOGIES } from '@/lib/technologies';
+import {
+  parseTechnologies,
+  serializeTechnologies,
+  TECHNOLOGIES,
+  technologyFromApi
+} from '@/lib/technologies';
 
 describe('parseTechnologies', () => {
   it('returns every technology when the param is missing', () => {
@@ -42,5 +47,18 @@ describe('serializeTechnologies', () => {
 
   it('round-trips with parseTechnologies', () => {
     expect(parseTechnologies(serializeTechnologies(['am-mw', 'dab']))).toEqual(['dab', 'am-mw']);
+  });
+});
+
+describe('technologyFromApi', () => {
+  it('maps API values to URL slugs', () => {
+    expect(technologyFromApi('TDT')).toBe('tv');
+    expect(technologyFromApi('DAB+')).toBe('dab');
+    expect(technologyFromApi('AM-MW')).toBe('am-mw');
+    expect(technologyFromApi('FM')).toBe('fm');
+  });
+
+  it('has no slug for AM-LW', () => {
+    expect(technologyFromApi('AM-LW')).toBeUndefined();
   });
 });
