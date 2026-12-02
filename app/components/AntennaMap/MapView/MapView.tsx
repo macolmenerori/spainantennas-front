@@ -69,6 +69,8 @@ export interface MapViewProps {
   points: MapFeatureCollection;
   /** Checked technologies, which decide each point's color. */
   technologies: readonly Technology[];
+  /** Whether only active placements are shown. Only used to close the details on change. */
+  activeOnly: boolean;
   /** Fired once, after the first fully rendered frame. */
   onLoad: () => void;
   /** Fired for errors before the first load only; those leave the map unusable. */
@@ -82,6 +84,7 @@ export interface MapViewProps {
 export default function MapView({
   points,
   technologies,
+  activeOnly,
   onLoad,
   onError
 }: MapViewProps): React.JSX.Element {
@@ -94,10 +97,10 @@ export default function MapView({
   const [selection, setSelection] = useState<Selection | null>(null);
 
   // Any filter change closes the details (adjusting state while rendering, not in an effect).
-  const technologiesKey = technologies.join(',');
-  const [openedWith, setOpenedWith] = useState(technologiesKey);
-  if (openedWith !== technologiesKey) {
-    setOpenedWith(technologiesKey);
+  const filterKey = `${technologies.join(',')}|${activeOnly}`;
+  const [openedWith, setOpenedWith] = useState(filterKey);
+  if (openedWith !== filterKey) {
+    setOpenedWith(filterKey);
     setSelection(null);
   }
 

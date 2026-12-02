@@ -325,6 +325,7 @@ An outline antenna mast emitting two pairs of radio-wave arcs, drawn in `--color
   1. the checkbox (§6.7),
   2. the label text (`label` style, `--color-text`, `flex: 1`),
   3. an 8px color dot in the antenna type color (§3.2), aligned right. The dot fades to `opacity: 0.35` when the option is unchecked.
+- Below the FM row: a 1px `--color-border` divider (4px margin above and below), then one more row, **Active only**, built the same way but without a color dot. It is checked by default and hides inactive and unknown placements. EN `Active only` · ES `Solo activas`.
 - No antenna counts are shown.
 
 ### 6.7 Checkbox
@@ -443,6 +444,7 @@ Supported languages: **ES** and **EN**. All UI strings come from translation fil
 | filter.dab          | DAB+         | DAB+            |
 | filter.amMw         | AM-MW        | AM-MW           |
 | filter.fm           | FM           | FM              |
+| filter.activeOnly   | Active only  | Solo activas    |
 | filter.open (aria)  | Show filters | Mostrar filtros |
 | filter.close (aria) | Hide filters | Ocultar filtros |
 | theme.toggle (aria) | Dark mode    | Modo oscuro     |

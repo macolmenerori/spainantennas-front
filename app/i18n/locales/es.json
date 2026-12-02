@@ -37,6 +37,7 @@
     "unknownOperator": "Operador desconocido"
   },
   "filter": {
+    "activeOnly": "Solo activas",
     "amMw": "AM-MW",
     "close": "Ocultar filtros",
     "dab": "DAB+",

@@ -1,6 +1,6 @@
 {
   "status": "success",
-  "total": 4,
+  "total": 5,
   "data": {
     "type": "FeatureCollection",
     "features": [
@@ -45,6 +45,17 @@
         },
         "properties": {
           "id": "6afc2a6ebfb586e66aadd682",
+          "technologies": ["DAB+"]
+        }
+      },
+      {
+        "type": "Feature",
+        "geometry": {
+          "type": "Point",
+          "coordinates": [2.69278, 39.71608]
+        },
+        "properties": {
+          "id": "6afc2a6ebfb586e66aadd690",
           "technologies": ["DAB+"]
         }
       }

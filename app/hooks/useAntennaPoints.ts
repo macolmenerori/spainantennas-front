@@ -19,14 +19,18 @@ export interface UseAntennaPointsResult {
 /**
  * Map points for the checked technologies: one `GET /map` request per technology, made
  * the first time it is checked. Unchecking only drops its features from the result; the
- * response stays cached, so checking it again costs no request.
+ * response stays cached, so checking it again costs no request. `activeOnly` picks the
+ * active-only or the all-status response of each technology; both are cached.
  */
-export function useAntennaPoints(technologies: readonly Technology[]): UseAntennaPointsResult {
+export function useAntennaPoints(
+  technologies: readonly Technology[],
+  activeOnly: boolean
+): UseAntennaPointsResult {
   // One hook per technology, in display order. Called unconditionally (rules of hooks).
-  const tv = useMapPoints('tv', technologies.includes('tv'));
-  const dab = useMapPoints('dab', technologies.includes('dab'));
-  const amMw = useMapPoints('am-mw', technologies.includes('am-mw'));
-  const fm = useMapPoints('fm', technologies.includes('fm'));
+  const tv = useMapPoints('tv', activeOnly, technologies.includes('tv'));
+  const dab = useMapPoints('dab', activeOnly, technologies.includes('dab'));
+  const amMw = useMapPoints('am-mw', activeOnly, technologies.includes('am-mw'));
+  const fm = useMapPoints('fm', activeOnly, technologies.includes('fm'));
   const results = [tv, dab, amMw, fm];
 
   // Disabled hooks return no data, so only checked technologies are merged. A placement

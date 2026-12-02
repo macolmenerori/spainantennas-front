@@ -5,7 +5,7 @@ import { SWRConfig } from 'swr';
 
 import { API_V1 } from '@/lib/fetcher';
 import type { Technology } from '@/lib/technologies';
-import { MAP_RESPONSES } from '@/test/mocks/handlers';
+import { MAP_RESPONSES, mapResponse } from '@/test/mocks/handlers';
 import { server } from '@/test/mocks/server';
 import { act, renderHook, waitFor } from '@/test/test-utils';
 
@@ -22,26 +22,30 @@ function wrapper({ children }: { children: React.ReactNode }): React.JSX.Element
   );
 }
 
-/** Technology params of every `/map` request made during the test. */
-function recordMapRequests(): (string | null)[] {
-  const params: (string | null)[] = [];
+/** Technology params of every `/map` request, with ` (active)` for `status=active`. */
+function recordMapRequests(): string[] {
+  const requests: string[] = [];
   server.events.on('request:start', ({ request }) => {
     const url = new URL(request.url);
-    if (url.pathname.endsWith('/map')) params.push(url.searchParams.get('technology'));
+    if (!url.pathname.endsWith('/map')) return;
+    const status = url.searchParams.get('status');
+    requests.push(`${url.searchParams.get('technology')}${status ? ` (${status})` : ''}`);
   });
-  return params;
+  return requests;
 }
 
-function ids(technology: keyof typeof MAP_RESPONSES): string[] {
-  return MAP_RESPONSES[technology].data.features.map((feature) => feature.properties.id);
+function ids(technology: keyof typeof MAP_RESPONSES, activeOnly = false): string[] {
+  return mapResponse(technology, activeOnly).data.features.map((feature) => feature.properties.id);
 }
 
-function renderPoints(technologies: Technology[]) {
+/** Every status unless `activeOnly` is given, so the counts cover all the mock data. */
+function renderPoints(technologies: Technology[], activeOnly = false) {
   return renderHook(
-    (props: { technologies: Technology[] }) => useAntennaPoints(props.technologies),
+    (props: { technologies: Technology[]; activeOnly: boolean }) =>
+      useAntennaPoints(props.technologies, props.activeOnly),
     {
       wrapper,
-      initialProps: { technologies }
+      initialProps: { technologies, activeOnly }
     }
   );
 }
@@ -79,7 +83,9 @@ describe('useAntennaPoints', () => {
     const requests = recordMapRequests();
     const { result } = renderPoints(['dab', 'am-mw']);
 
-    await waitFor(() => expect(result.current.data.features).toHaveLength(8));
+    await waitFor(() =>
+      expect(result.current.data.features).toHaveLength(ids('DAB+').length + ids('AM-MW').length)
+    );
 
     expect(requests.sort()).toEqual(['AM-MW', 'DAB+']);
   });
@@ -100,17 +106,42 @@ describe('useAntennaPoints', () => {
     const { result, rerender } = renderPoints(['tv', 'dab']);
     await waitFor(() => expect(result.current.isLoading).toBe(false));
 
-    rerender({ technologies: ['dab'] });
+    rerender({ technologies: ['dab'], activeOnly: false });
     expect(result.current.data.features.map((feature) => feature.properties.id)).toEqual(
       ids('DAB+')
     );
 
-    rerender({ technologies: ['tv', 'dab'] });
+    rerender({ technologies: ['tv', 'dab'], activeOnly: false });
     expect(result.current.data.features).toHaveLength(ids('TDT').length + ids('DAB+').length);
     expect(result.current.isLoading).toBe(false);
 
     await new Promise((resolve) => setTimeout(resolve, 20));
     expect(requests.sort()).toEqual(['DAB+', 'TDT']);
+  });
+
+  it('loads only active placements, every status after the toggle, and back from cache', async () => {
+    const requests = recordMapRequests();
+    const { result, rerender } = renderPoints(['dab', 'fm'], true);
+    const activeIds = new Set([...ids('DAB+', true), ...ids('FM', true)]);
+    const allIds = new Set([...ids('DAB+'), ...ids('FM')]);
+    const resultIds = (): Set<string> =>
+      new Set(result.current.data.features.map((feature) => feature.properties.id));
+
+    await waitFor(() => expect(result.current.isLoading).toBe(false));
+    expect(resultIds()).toEqual(activeIds);
+    expect(activeIds.size).toBeLessThan(allIds.size);
+
+    rerender({ technologies: ['dab', 'fm'], activeOnly: false });
+    expect(result.current.isLoading).toBe(true);
+    await waitFor(() => expect(result.current.isLoading).toBe(false));
+    expect(resultIds()).toEqual(allIds);
+
+    rerender({ technologies: ['dab', 'fm'], activeOnly: true });
+    expect(result.current.isLoading).toBe(false);
+    expect(resultIds()).toEqual(activeIds);
+
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    expect(requests.sort()).toEqual(['DAB+', 'DAB+ (active)', 'FM', 'FM (active)']);
   });
 
   it('is loading while any checked technology is pending', async () => {
@@ -156,7 +187,7 @@ describe('useAntennaPoints', () => {
     const { result, rerender } = renderPoints(['fm']);
     await waitFor(() => expect(result.current.error).toBeInstanceOf(Error));
 
-    rerender({ technologies: ['tv'] });
+    rerender({ technologies: ['tv'], activeOnly: false });
 
     expect(result.current.error).toBeUndefined();
   });

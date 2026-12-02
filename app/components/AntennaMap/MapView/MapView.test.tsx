@@ -62,9 +62,14 @@ const POINTS: MapFeatureCollection = {
       all.findIndex((other) => other.properties.id === feature.properties.id) === index
   )
 };
-const BASE_PROPS: { points: MapFeatureCollection; technologies: Technology[] } = {
+const BASE_PROPS: {
+  points: MapFeatureCollection;
+  technologies: Technology[];
+  activeOnly: boolean;
+} = {
   points: POINTS,
-  technologies: ['tv', 'fm']
+  technologies: ['tv', 'fm'],
+  activeOnly: false
 };
 
 // Two TDT placements and one FM placement on one spot in the Basque Country.
@@ -402,6 +407,16 @@ describe('MapView', () => {
     expect(await screen.findByRole('dialog')).toBeInTheDocument();
 
     rerender(<MapView {...BASE_PROPS} technologies={['tv']} onLoad={vi.fn()} onError={vi.fn()} />);
+
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  });
+
+  it('closes the details when the active-only filter changes', async () => {
+    const { rerender } = render(<MapView {...BASE_PROPS} onLoad={vi.fn()} onError={vi.fn()} />);
+    clickPoints(spotPixel(), SPOT_IDS.map(feature));
+    expect(await screen.findByRole('dialog')).toBeInTheDocument();
+
+    rerender(<MapView {...BASE_PROPS} activeOnly onLoad={vi.fn()} onError={vi.fn()} />);
 
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });

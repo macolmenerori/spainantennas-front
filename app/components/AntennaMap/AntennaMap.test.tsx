@@ -5,7 +5,7 @@ import { delay, http, HttpResponse } from 'msw';
 
 import type { MapViewProps } from '@/components/AntennaMap/MapView/MapView';
 import { API_V1 } from '@/lib/fetcher';
-import { MAP_RESPONSES } from '@/test/mocks/handlers';
+import { MAP_RESPONSES, mapResponse } from '@/test/mocks/handlers';
 import { server } from '@/test/mocks/server';
 import { render, screen, userEvent, waitFor } from '@/test/test-utils';
 
@@ -16,14 +16,14 @@ import { AntennaMap } from './AntennaMap';
 // data props it last received.
 const mocks = vi.hoisted(() => ({
   mounts: 0,
-  props: undefined as Pick<MapViewProps, 'points' | 'technologies'> | undefined
+  props: undefined as Pick<MapViewProps, 'points' | 'technologies' | 'activeOnly'> | undefined
 }));
 
 vi.mock('@/components/AntennaMap/MapView/MapView', async () => {
   const React = await import('react');
   return {
-    default: function MapView({ points, technologies, onLoad, onError }: MapViewProps) {
-      mocks.props = { points, technologies };
+    default: function MapView({ points, technologies, activeOnly, onLoad, onError }: MapViewProps) {
+      mocks.props = { points, technologies, activeOnly };
       React.useEffect(() => {
         mocks.mounts += 1;
       }, []);
@@ -134,11 +134,49 @@ describe('AntennaMap', () => {
     expect(screen.queryByRole('group', { name: 'Antennas' })).not.toBeInTheDocument();
   });
 
-  it('passes the points of the checked technologies to the map', async () => {
+  it('passes the active points of the checked technologies to the map by default', async () => {
     render(<AntennaMap />, { initialEntries: ['/?tech=dab'] });
 
-    await waitFor(() => expect(mocks.props?.points).toEqual(MAP_RESPONSES['DAB+'].data));
+    await waitFor(() => expect(mocks.props?.points).toEqual(mapResponse('DAB+', true).data));
     expect(mocks.props?.technologies).toEqual(['dab']);
+    expect(mocks.props?.activeOnly).toBe(true);
+    expect(screen.getByRole('checkbox', { name: 'Active only' })).toBeChecked();
+  });
+
+  it('passes the points of every status with ?status=all', async () => {
+    render(<AntennaMap />, { initialEntries: ['/?tech=dab&status=all'] });
+
+    await waitFor(() => expect(mocks.props?.points).toEqual(MAP_RESPONSES['DAB+'].data));
+    expect(mocks.props?.activeOnly).toBe(false);
+    expect(screen.getByRole('checkbox', { name: 'Active only' })).not.toBeChecked();
+  });
+
+  it('loads every status when active only is unchecked, and back from cache', async () => {
+    const user = userEvent.setup();
+    const statuses: (string | null)[] = [];
+    server.events.on('request:start', ({ request }) => {
+      const url = new URL(request.url);
+      if (url.pathname.endsWith('/map')) statuses.push(url.searchParams.get('status'));
+    });
+    render(
+      <>
+        <AntennaMap />
+        <CurrentSearch />
+      </>,
+      { initialEntries: ['/?tech=dab'] }
+    );
+    await waitFor(() => expect(mocks.props?.points).toEqual(mapResponse('DAB+', true).data));
+
+    await user.click(screen.getByRole('checkbox', { name: 'Active only' }));
+
+    expect(screen.getByTestId('search')).toHaveTextContent('?tech=dab&status=all');
+    await waitFor(() => expect(mocks.props?.points).toEqual(MAP_RESPONSES['DAB+'].data));
+
+    await user.click(screen.getByRole('checkbox', { name: 'Active only' }));
+
+    expect(screen.getByTestId('search')).toHaveTextContent(/^\?tech=dab$/);
+    expect(mocks.props?.points).toEqual(mapResponse('DAB+', true).data);
+    expect(statuses).toEqual(['active', null]);
   });
 
   it('keeps the spinner, labelled for the data, while the antennas load', async () => {

@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 
 import Box from '@mui/material/Box';
 
+import { useActiveOnlyFilter } from '@/hooks/useActiveOnlyFilter';
 import { useAntennaPoints } from '@/hooks/useAntennaPoints';
 import { useTechnologyFilter } from '@/hooks/useTechnologyFilter';
 import type { Technology } from '@/lib/technologies';
@@ -66,6 +67,7 @@ export function AntennaMap(): React.JSX.Element {
   const { t } = useTranslation();
   const isClient = useIsClient();
   const [technologies, setTechnologies] = useTechnologyFilter();
+  const [activeOnly, setActiveOnly] = useActiveOnlyFilter();
   const hasToken = Boolean(import.meta.env.VITE_MAPBOX_TOKEN);
   // Without a token the map cannot show anything: do not fetch its data either.
   const {
@@ -73,7 +75,7 @@ export function AntennaMap(): React.JSX.Element {
     isLoading: pointsLoading,
     error: pointsError,
     retry: retryPoints
-  } = useAntennaPoints(hasToken ? technologies : NO_TECHNOLOGIES);
+  } = useAntennaPoints(hasToken ? technologies : NO_TECHNOLOGIES, activeOnly);
 
   const [status, setStatus] = useState<MapStatus>('loading');
   const [attempt, setAttempt] = useState(0);
@@ -116,6 +118,7 @@ export function AntennaMap(): React.JSX.Element {
                 key={attempt}
                 points={points}
                 technologies={technologies}
+                activeOnly={activeOnly}
                 onLoad={() => setStatus('ready')}
                 onError={handleError}
               />
@@ -126,9 +129,14 @@ export function AntennaMap(): React.JSX.Element {
       {isLoading && (
         <MapLoadingOverlay label={mapLoading ? t('map.loading') : t('map.loadingData')} />
       )}
-      {/* Client-only: the prerendered HTML cannot know the `?tech=` query. */}
+      {/* Client-only: the prerendered HTML cannot know the `?tech=` and `?status=` query. */}
       {isClient && !mapFailed && !dataFailed && (
-        <DataSelector value={technologies} onChange={setTechnologies} />
+        <DataSelector
+          value={technologies}
+          onChange={setTechnologies}
+          activeOnly={activeOnly}
+          onActiveOnlyChange={setActiveOnly}
+        />
       )}
       {mapFailed && <MapErrorCard message={t('map.error')} onRetry={handleRetry} />}
       {dataFailed && <MapErrorCard message={t('map.dataError')} onRetry={retryPoints} />}

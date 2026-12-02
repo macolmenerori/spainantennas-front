@@ -1,6 +1,7 @@
 import { useCallback, useMemo } from 'react';
 import { useLocation, useNavigate } from 'react-router';
 
+import { replaceSearchParam } from '@/lib/searchParams';
 import { parseTechnologies, serializeTechnologies, type Technology } from '@/lib/technologies';
 
 const PARAM = 'tech';
@@ -19,14 +20,10 @@ export function useTechnologyFilter(): [Technology[], (next: readonly Technology
 
   const setTechnologies = useCallback(
     (next: readonly Technology[]) => {
-      const params = new URLSearchParams(search);
-      params.delete(PARAM);
-      const parts = params.size > 0 ? [params.toString()] : [];
-      const value = serializeTechnologies(next);
-      // Appended by hand: URLSearchParams would encode the commas (`tv%2Cfm`). The slugs
-      // only use URL-safe characters, so `?tech=tv,fm` stays readable.
-      if (value !== null) parts.push(`${PARAM}=${value}`);
-      navigate({ search: parts.length > 0 ? `?${parts.join('&')}` : '', hash }, { replace: true });
+      // Written raw: the slugs only use URL-safe characters, so `?tech=tv,fm` keeps its
+      // literal commas.
+      const nextSearch = replaceSearchParam(search, PARAM, serializeTechnologies(next));
+      navigate({ search: nextSearch, hash }, { replace: true });
     },
     [search, hash, navigate]
   );

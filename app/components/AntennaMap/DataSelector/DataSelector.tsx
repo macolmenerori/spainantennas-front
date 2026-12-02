@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 
 import Box from '@mui/material/Box';
 import ClickAwayListener from '@mui/material/ClickAwayListener';
+import Divider from '@mui/material/Divider';
 import IconButton from '@mui/material/IconButton';
 import { alpha, useTheme } from '@mui/material/styles';
 import Typography from '@mui/material/Typography';
@@ -10,20 +11,30 @@ import { SlidersHorizontal, X as CloseIcon } from 'lucide-react';
 
 import { TECHNOLOGIES, type Technology, TECHNOLOGY_INFO } from '@/lib/technologies';
 
+import { FilterOption } from './FilterOption/FilterOption';
+
 interface DataSelectorProps {
   /** Checked technologies. */
   value: readonly Technology[];
   /** Receives the next checked list, in display order. */
   onChange: (next: Technology[]) => void;
+  /** Whether only active placements are shown. */
+  activeOnly: boolean;
+  onActiveOnlyChange: (next: boolean) => void;
 }
 
 /**
  * Floating filter card over the map (DESIGN.md §6.6–6.7, §6.12): one checkbox per
- * technology. From `md` up the card is always shown; below `md` it collapses under a
- * frosted toggle button and opens below it. Visibility is CSS-only, like the navbar
- * toggle, so there is no media-query flash.
+ * technology, then, under a divider, the "active only" checkbox. From `md` up the card is
+ * always shown; below `md` it collapses under a frosted toggle button and opens below it.
+ * Visibility is CSS-only, like the navbar toggle, so there is no media-query flash.
  */
-export function DataSelector({ value, onChange }: DataSelectorProps): React.JSX.Element {
+export function DataSelector({
+  value,
+  onChange,
+  activeOnly,
+  onActiveOnlyChange
+}: DataSelectorProps): React.JSX.Element {
   const { t } = useTranslation();
   const theme = useTheme();
   const cardId = useId();
@@ -119,71 +130,23 @@ export function DataSelector({ value, onChange }: DataSelectorProps): React.JSX.
 
           {TECHNOLOGIES.map((tech) => {
             const { labelKey, color } = TECHNOLOGY_INFO[tech];
-            const checked = value.includes(tech);
-
             return (
-              <Box
+              <FilterOption
                 key={tech}
-                component="label"
-                sx={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: 3,
-                  // 44px touch target on phones; DESIGN.md §6.6 row height on desktop.
-                  minHeight: { xs: 44, md: 36 },
-                  cursor: 'pointer'
-                }}
-              >
-                {/* DESIGN.md §6.7: custom-drawn native checkbox. */}
-                <Box
-                  component="input"
-                  type="checkbox"
-                  checked={checked}
-                  onChange={(event: React.ChangeEvent<HTMLInputElement>) =>
-                    handleChange(tech, event.target.checked)
-                  }
-                  sx={{
-                    appearance: 'none',
-                    flex: 'none',
-                    width: 16,
-                    height: 16,
-                    m: 0,
-                    border: `1.5px solid ${theme.sa.colors.checkBorder}`,
-                    borderRadius: `${theme.sa.radii.sm}px`,
-                    bgcolor: 'transparent',
-                    display: 'grid',
-                    placeContent: 'center',
-                    cursor: 'pointer',
-                    transition: `${transition('background-color')}, ${transition('border-color')}`,
-                    '&:checked': { bgcolor: 'primary.main', borderColor: 'primary.main' },
-                    '&:checked::after': {
-                      content: '""',
-                      width: 8,
-                      height: 4,
-                      borderLeft: `2px solid ${theme.palette.primary.contrastText}`,
-                      borderBottom: `2px solid ${theme.palette.primary.contrastText}`,
-                      transform: 'translateY(-1px) rotate(-45deg)'
-                    }
-                  }}
-                />
-                <Typography variant="label" sx={{ flex: 1, color: 'text.primary' }}>
-                  {t(labelKey)}
-                </Typography>
-                <Box
-                  aria-hidden
-                  sx={{
-                    flex: 'none',
-                    width: 8,
-                    height: 8,
-                    borderRadius: '50%',
-                    bgcolor: theme.sa.antenna[color],
-                    opacity: checked ? 1 : 0.35,
-                    transition: transition('opacity')
-                  }}
-                />
-              </Box>
+                label={t(labelKey)}
+                checked={value.includes(tech)}
+                onChange={(checked) => handleChange(tech, checked)}
+                dotColor={theme.sa.antenna[color]}
+              />
             );
           })}
+
+          <Divider sx={{ my: 1 }} />
+          <FilterOption
+            label={t('filter.activeOnly')}
+            checked={activeOnly}
+            onChange={onActiveOnlyChange}
+          />
         </Box>
       </Box>
     </ClickAwayListener>

@@ -23,18 +23,27 @@ export interface UseMapPointsResult {
   mutate: KeyedMutator<MapResponse>;
 }
 
-/** `GET /map` URL for one technology. `DAB+` is sent as `DAB%2B`. */
-export function mapPointsUrl(technology: Technology): string {
-  return `${API_V1}/map?technology=${encodeURIComponent(TECHNOLOGY_INFO[technology].apiValue)}`;
+/**
+ * `GET /map` URL for one technology. `DAB+` is sent as `DAB%2B`. With `activeOnly` it
+ * asks for active placements only; without it, for every status.
+ */
+export function mapPointsUrl(technology: Technology, activeOnly: boolean): string {
+  const url = `${API_V1}/map?technology=${encodeURIComponent(TECHNOLOGY_INFO[technology].apiValue)}`;
+  return activeOnly ? `${url}&status=active` : url;
 }
 
 /**
  * Located placements of one technology, as GeoJSON. Fetches only while `enabled`; when
- * disabled it returns no data, but the cached response is kept for later.
+ * disabled it returns no data, but the cached response is kept for later. The active-only
+ * and all-status responses are cached separately, so toggling back costs no request.
  */
-export function useMapPoints(technology: Technology, enabled: boolean): UseMapPointsResult {
+export function useMapPoints(
+  technology: Technology,
+  activeOnly: boolean,
+  enabled: boolean
+): UseMapPointsResult {
   const { data, isLoading, error, mutate } = useSWR<MapResponse, Error>(
-    enabled ? mapPointsUrl(technology) : null,
+    enabled ? mapPointsUrl(technology, activeOnly) : null,
     fetcher,
     SWR_OPTIONS
   );

@@ -56,6 +56,7 @@ Node >=26, pnpm 12 (`packageManager` pinned). Vite, React 19, React Router (fram
 
 - All reads are public. Map markers come from `GET /map` (below); there is no bbox or tile endpoint. `perPage` is capped at 100. The rate limit is per IP and configured per deployment via env (the local docker uses 1000 requests per hour). Unknown or empty query params return 400. Send `+` as `%2B`.
 - The UI filters by transmitter `technology`, one checkbox each, in this order: **TV** (`TDT`), **DAB+**, **AM-MW**, **FM**. URL slugs are `tv`, `dab`, `am-mw`, `fm`. The mapping (slug, API value, label key, color) lives in `app/lib/technologies.ts`. `AM-LW` exists in the API but has no data, so it is not offered. A placement can hold several technologies. Colors: TV uses `theme.sa.antenna.tv`, DAB+ uses `dab`, and AM-MW and FM share `radio`.
+- The UI also filters by placement `status` with one "Active only" checkbox, checked by default, which sends `status=active`. Unchecked, `/map` is called without `status`, so every status (active, inactive, unknown) loads. Most placements are not active (TV: ~400 active vs ~3k unknown), so the default first load is far smaller. `/map` features carry no status, so the client cannot filter a full response.
 - `GET /map`: every placement with coordinates as GeoJSON, not paginated, sorted by id. Optional filters `status`, `type`, `technology` (comma lists, same rules as `/placement`). Response `{ status: "success", total, data: { type: "FeatureCollection", features } }`; each feature is a Point `[lon, lat]` with `properties: { id, technologies }`, where `technologies` lists all of the placement's distinct technologies (even when filtered) in the order `AM-LW, AM-MW, FM, TDT, DAB+`. Sent with `Cache-Control: public, max-age=300` and an ETag, so reloads within 5 min cost no request. All types together are ~7k features, ~80 KB gzip.
 - `location.lat` and `location.lon` are nullable as a pair; `GET /map` already leaves out placements without coordinates. `frequencykHz` is always in kHz: format FM in MHz, AM in kHz, TV as channel number (`(f - 474000) / 8000 + 21`).
 - `app/lib/fetcher.ts`: `API_V1` (`${VITE_API_BASE_URL}/api/v1`) and a typed `fetcher<T>` that throws on non-OK responses. API types live in `app/lib/types.ts`, mirroring the backend `spainantennasTypes.ts`.
@@ -63,11 +64,11 @@ Node >=26, pnpm 12 (`packageManager` pinned). Vite, React 19, React Router (fram
 ## Map page
 
 - Map: react-map-gl `<Map>`, rendered client-only (lazy or after mount) so prerender never evaluates mapbox-gl. Style `mapbox://styles/mapbox/{light|dark}-v11` follows the theme mode. Initial view covers the peninsula and the Balearics (center ~`[-3.7, 40.2]`, zoom ~5), with panning unrestricted.
-- Loading: one SWR hook per technology (`useMapPoints(technology, enabled)` in `app/hooks/`) that fetches only while the technology is checked. It calls `GET /map?technology=<API value>` (`TDT`, `DAB%2B`, `AM-MW` or `FM`) and returns its `data` FeatureCollection. One request per technology, never `/placement` pages.
-  - The cache is session-immutable: `revalidateIfStale`, `revalidateOnFocus` and `revalidateOnReconnect` are all off. Each technology is fetched once per page load.
+- Loading: one SWR hook per technology (`useMapPoints(technology, activeOnly, enabled)` in `app/hooks/`) that fetches only while the technology is checked. It calls `GET /map?technology=<API value>` (`TDT`, `DAB%2B`, `AM-MW` or `FM`), plus `&status=active` while "Active only" is checked, and returns its `data` FeatureCollection. One request per technology, never `/placement` pages.
+  - The cache is session-immutable: `revalidateIfStale`, `revalidateOnFocus` and `revalidateOnReconnect` are all off. Each technology and status variant (active only, all) is fetched once per page load. Unchecking "Active only" refetches the checked technologies without `status`; checking it again uses the cache. Meanwhile the map is empty under the loading overlay.
   - `shouldRetryOnError: false`: no automatic retries (they would make the error card flicker and hammer a 429). The error card's Retry is the only refetch.
   - SWR options are passed per hook (as in eurofuels); there is no global `SWRConfig` in the app.
-- `useAntennaPoints(technologies)` composes the four hooks and is called by `AntennaMap`, which passes the result to `MapView`. Fetching therefore starts while the lazy map chunk is still downloading. Nothing is fetched when the Mapbox token is missing.
+- `useAntennaPoints(technologies, activeOnly)` composes the four hooks and is called by `AntennaMap`, which passes the result to `MapView`. Fetching therefore starts while the lazy map chunk is still downloading. Nothing is fetched when the Mapbox token is missing.
 - One clustered source for all technologies: a `useMemo` merges the features of the checked technologies, deduped by `properties.id`, into one `<Source type="geojson" cluster>`. Unchecking a technology drops its features from the merge; it never refetches (SWR cache). `clusterRadius`/`clusterMaxZoom` are tuned visually (constants in `MapView`).
 - Layers (DESIGN.md §6.8): specs are built from the theme in `app/lib/mapLayers.ts`.
   - Shadow `circle` layer under clusters and points: DESIGN.md's `0 1px 4px` marker shadow as a blurred circle 1px lower, color `theme.sa.colors.markerShadow`. Without it, white clusters vanish on the light map.
@@ -79,7 +80,11 @@ Node >=26, pnpm 12 (`packageManager` pinned). Vite, React 19, React Router (fram
   - `?tech=` (empty) means none is checked. This is allowed and shows an empty map.
   - Unknown values are ignored.
   - Writes use display order and literal commas, and replace the history entry.
-- Data selector: `DataSelector` (DESIGN.md §6.6–6.7, §6.12) is controlled by that hook.
+- "Active only" lives in the URL as `?status=all`, read and written via `useActiveOnlyFilter()` (`app/hooks/`).
+  - A missing param (or any value other than `all`) means checked. Unchecking writes `?status=all`; checking removes it.
+  - Writes replace the history entry.
+  - Both hooks edit the query with `replaceSearchParam` (`app/lib/searchParams.ts`), which keeps the other params raw (`URLSearchParams` would encode the `tech` commas) and in place.
+- Data selector: `DataSelector` (DESIGN.md §6.6–6.7, §6.12) is controlled by those hooks. Its rows are `FilterOption`s: the four technologies, a hairline divider, then "Active only" (no color dot).
   - It renders client-only, because the prerendered HTML cannot know the query.
   - From `md` up it is the always-open card.
   - Below `md` it collapses into a frosted 44px toggle (`SlidersHorizontal`, `X` when open), and the card opens 8px below it. Visibility is CSS-only.
@@ -99,13 +104,13 @@ Node >=26, pnpm 12 (`packageManager` pinned). Vite, React 19, React Router (fram
   - Content: one section per placement, stacked, ordered active, unknown, inactive. Each has the site operator as title ("Unknown operator" when it is `unknown`), a status badge (`theme.sa.status`), coordinates (5 decimals, always a dot) and altitude, a table of the transmitters of the checked technologies, and the source.
   - Table: technology (dot + label), frequency (`app/lib/format.ts`; null shows `—`), station, broadcaster. Rows sorted by technology (display order), frequency, station. Values starting with `unknown` show a muted, translated "Unknown".
   - Source: clamped to 3 lines with Show more/less; `http(s)` URLs become links in a new tab. Postcode, power and transmitter sources are not shown.
-  - It is a non-modal `role="dialog"` that takes focus on open. It closes on ×, Esc (both return focus to the map canvas), a map click away from markers, a cluster click, or any change of the checked technologies. No URL state.
+  - It is a non-modal `role="dialog"` that takes focus on open. It closes on ×, Esc (both return focus to the map canvas), a map click away from markers, a cluster click, or any filter change (technologies or "Active only"). No URL state.
 
 ## Testing
 
 - Tests sit next to their source as `*.test.ts(x)`. `vitest.config.ts` is separate from the vite config: globals, jsdom, `css: false`, setup file `app/test/setup.ts`.
 - Setup: jest-dom, i18n forced to `en`, MSW `server.listen({ onUnhandledFrame: 'error' })`. After each test: cleanup, reset handlers, clear the SWR cache. Stub `matchMedia`.
-- Render via `@/test/test-utils`: MemoryRouter > ThemeModeProvider > SWRConfig with a fresh `Map` provider, `dedupingInterval: 0`, no retry. API mocks live in `app/test/mocks/handlers.ts`. The `/map` mocks are trimmed real responses, one per technology, in `app/test/mocks/mockData/` (exported as `MAP_RESPONSES`). One TDT placement is also marked FM to cover the dedupe, since the real data has no multi-technology placement.
+- Render via `@/test/test-utils`: MemoryRouter > ThemeModeProvider > SWRConfig with a fresh `Map` provider, `dedupingInterval: 0`, no retry. API mocks live in `app/test/mocks/handlers.ts`. The `/map` mocks are trimmed real responses, one per technology, in `app/test/mocks/mockData/` (exported as `MAP_RESPONSES`). `MAP_ACTIVE_IDS` lists the mock ids whose real status is active; the handler serves `status=active` by filtering on it (`mapResponse(technology, activeOnly)` builds the same response for assertions) and rejects any other status. One TDT placement is also marked FM to cover the dedupe, since the real data has no multi-technology placement.
 - Always `vi.mock` mapbox-gl / react-map-gl entirely, since jsdom has no WebGL. Page tests mock the map component.
 
 ## Delivery

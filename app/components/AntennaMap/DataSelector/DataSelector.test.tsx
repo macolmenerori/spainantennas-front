@@ -2,17 +2,27 @@ import { DataSelector } from '@/components/AntennaMap/DataSelector/DataSelector'
 import type { Technology } from '@/lib/technologies';
 import { render, screen, userEvent, within } from '@/test/test-utils';
 
-function renderSelector(value: Technology[] = ['tv', 'dab', 'am-mw', 'fm']): {
+function renderSelector(
+  value: Technology[] = ['tv', 'dab', 'am-mw', 'fm'],
+  activeOnly = true
+): {
   onChange: ReturnType<typeof vi.fn<(next: Technology[]) => void>>;
+  onActiveOnlyChange: ReturnType<typeof vi.fn<(next: boolean) => void>>;
 } {
   const onChange = vi.fn<(next: Technology[]) => void>();
+  const onActiveOnlyChange = vi.fn<(next: boolean) => void>();
   render(
     <>
-      <DataSelector value={value} onChange={onChange} />
+      <DataSelector
+        value={value}
+        onChange={onChange}
+        activeOnly={activeOnly}
+        onActiveOnlyChange={onActiveOnlyChange}
+      />
       <button type="button">outside</button>
     </>
   );
-  return { onChange };
+  return { onChange, onActiveOnlyChange };
 }
 
 // jsdom applies every @media rule regardless of viewport width, so the `md` styles win:
@@ -27,13 +37,39 @@ function getCard(): HTMLElement {
 }
 
 describe('DataSelector', () => {
-  it('renders one checkbox per technology, in order', () => {
+  it('renders one checkbox per technology, in order, then the active-only one', () => {
     renderSelector();
 
     const names = within(getCard())
       .getAllByRole('checkbox')
       .map((checkbox) => checkbox.closest('label')?.textContent);
-    expect(names).toEqual(['TV', 'DAB+', 'AM-MW', 'FM']);
+    expect(names).toEqual(['TV', 'DAB+', 'AM-MW', 'FM', 'Active only']);
+  });
+
+  it('separates the active-only option with a divider', () => {
+    renderSelector();
+
+    const separator = within(getCard()).getByRole('separator');
+    const activeOnly = screen.getByRole('checkbox', { name: 'Active only' });
+    const fm = screen.getByRole('checkbox', { name: 'FM' });
+    expect(fm.compareDocumentPosition(separator)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+    expect(separator.compareDocumentPosition(activeOnly)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+  });
+
+  it('reflects the active-only state', () => {
+    renderSelector(undefined, false);
+
+    expect(screen.getByRole('checkbox', { name: 'Active only' })).not.toBeChecked();
+  });
+
+  it('toggles active only without touching the technologies', async () => {
+    const user = userEvent.setup();
+    const { onChange, onActiveOnlyChange } = renderSelector(['tv'], true);
+
+    await user.click(screen.getByRole('checkbox', { name: 'Active only' }));
+
+    expect(onActiveOnlyChange).toHaveBeenCalledExactlyOnceWith(false);
+    expect(onChange).not.toHaveBeenCalled();
   });
 
   it('checks the boxes of the selected technologies', () => {
@@ -109,6 +145,7 @@ describe('DataSelector', () => {
     await user.click(getToggle('Show filters'));
     await user.click(screen.getByRole('checkbox', { name: 'TV' }));
     await user.click(screen.getByText('DAB+'));
+    await user.click(screen.getByRole('checkbox', { name: 'Active only' }));
 
     expect(getToggle('Hide filters')).toHaveAttribute('aria-expanded', 'true');
   });
