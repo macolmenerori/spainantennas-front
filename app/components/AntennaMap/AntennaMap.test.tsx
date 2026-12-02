@@ -1,3 +1,6 @@
+import React from 'react';
+import { useLocation } from 'react-router';
+
 import type { MapViewProps } from '@/components/AntennaMap/MapView/MapView';
 import { render, screen, userEvent } from '@/test/test-utils';
 
@@ -24,6 +27,10 @@ vi.mock('@/components/AntennaMap/MapView/MapView', async () => {
   };
 });
 
+function CurrentSearch(): React.JSX.Element {
+  return <output data-testid="search">{useLocation().search}</output>;
+}
+
 describe('AntennaMap', () => {
   beforeEach(() => {
     mocks.mounts = 0;
@@ -46,6 +53,39 @@ describe('AntennaMap', () => {
     expect(screen.getByTestId('map-view')).toBeInTheDocument();
   });
 
+  it('makes the map inert until it has loaded', async () => {
+    const user = userEvent.setup();
+    render(<AntennaMap />);
+
+    const mapView = await screen.findByTestId('map-view');
+    expect(mapView.closest('[inert]')).not.toBeNull();
+
+    await user.click(screen.getByRole('button', { name: 'fake load' }));
+
+    expect(mapView.closest('[inert]')).toBeNull();
+  });
+
+  it('renders the technology filter, usable while the map loads', async () => {
+    const user = userEvent.setup();
+    render(
+      <>
+        <AntennaMap />
+        <CurrentSearch />
+      </>,
+      { initialEntries: ['/?tech=tv,fm'] }
+    );
+
+    expect(screen.getByRole('group', { name: 'Antennas' })).toBeInTheDocument();
+    expect(screen.getByRole('checkbox', { name: 'TV' })).toBeChecked();
+    expect(screen.getByRole('checkbox', { name: 'DAB+' })).not.toBeChecked();
+    expect(screen.getByRole('progressbar')).toBeInTheDocument();
+
+    await user.click(screen.getByRole('checkbox', { name: 'TV' }));
+
+    expect(screen.getByTestId('search')).toHaveTextContent('?tech=fm');
+    expect(screen.getByRole('checkbox', { name: 'TV' })).not.toBeChecked();
+  });
+
   it('shows the error card on failure and remounts the map on retry', async () => {
     const user = userEvent.setup();
     const consoleError = vi.spyOn(console, 'error').mockImplementation(() => {});
@@ -56,6 +96,7 @@ describe('AntennaMap', () => {
     expect(screen.getByRole('alert')).toHaveTextContent('The map could not be loaded.');
     expect(screen.queryByTestId('map-view')).not.toBeInTheDocument();
     expect(screen.queryByRole('progressbar')).not.toBeInTheDocument();
+    expect(screen.queryByRole('group', { name: 'Antennas' })).not.toBeInTheDocument();
 
     await user.click(screen.getByRole('button', { name: 'Retry' }));
 
@@ -73,5 +114,6 @@ describe('AntennaMap', () => {
     expect(screen.getByRole('alert')).toBeInTheDocument();
     expect(screen.queryByTestId('map-view')).not.toBeInTheDocument();
     expect(screen.queryByRole('progressbar')).not.toBeInTheDocument();
+    expect(screen.queryByRole('group', { name: 'Antennas' })).not.toBeInTheDocument();
   });
 });

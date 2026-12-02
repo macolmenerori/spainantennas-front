@@ -2,10 +2,12 @@ import React, { Component, lazy, Suspense, useState, useSyncExternalStore } from
 import { useTranslation } from 'react-i18next';
 
 import Box from '@mui/material/Box';
-import CircularProgress from '@mui/material/CircularProgress';
-import { useTheme } from '@mui/material/styles';
 
+import { useTechnologyFilter } from '@/hooks/useTechnologyFilter';
+
+import { DataSelector } from './DataSelector/DataSelector';
 import { MapErrorCard } from './MapErrorCard/MapErrorCard';
+import { MapLoadingOverlay } from './MapLoadingOverlay/MapLoadingOverlay';
 
 // Own chunk: mapbox-gl is only downloaded and evaluated on the client.
 const MapView = lazy(() => import('./MapView/MapView'));
@@ -51,13 +53,14 @@ class MapErrorBoundary extends Component<MapErrorBoundaryProps, { failed: boolea
 }
 
 /**
- * Map area of the map page: a client-only Mapbox map with a loading spinner and an
- * error card with retry. Owns no map logic itself; that lives in `MapView`.
+ * Map area of the map page: a client-only Mapbox map with the technology filter, a
+ * loading overlay and an error card with retry. Owns no map logic itself; that lives
+ * in `MapView`.
  */
 export function AntennaMap(): React.JSX.Element {
   const { t } = useTranslation();
-  const theme = useTheme();
   const isClient = useIsClient();
+  const [technologies, setTechnologies] = useTechnologyFilter();
   const hasToken = Boolean(import.meta.env.VITE_MAPBOX_TOKEN);
 
   const [status, setStatus] = useState<MapStatus>('loading');
@@ -75,6 +78,7 @@ export function AntennaMap(): React.JSX.Element {
   }
 
   const effectiveStatus: MapStatus = hasToken ? status : 'error';
+  const isLoading = effectiveStatus === 'loading';
 
   return (
     <Box
@@ -87,26 +91,19 @@ export function AntennaMap(): React.JSX.Element {
       }}
     >
       {isClient && hasToken && effectiveStatus !== 'error' && (
-        <MapErrorBoundary key={attempt} onError={handleError}>
-          <Suspense fallback={null}>
-            <MapView key={attempt} onLoad={() => setStatus('ready')} onError={handleError} />
-          </Suspense>
-        </MapErrorBoundary>
-      )}
-      {effectiveStatus === 'loading' && (
-        <Box
-          sx={{
-            position: 'absolute',
-            inset: 0,
-            zIndex: theme.sa.z.float,
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            pointerEvents: 'none'
-          }}
-        >
-          <CircularProgress aria-label={t('map.loading')} />
+        // `inert` keeps keyboard focus out of the map while the overlay blocks the pointer.
+        <Box inert={isLoading}>
+          <MapErrorBoundary key={attempt} onError={handleError}>
+            <Suspense fallback={null}>
+              <MapView key={attempt} onLoad={() => setStatus('ready')} onError={handleError} />
+            </Suspense>
+          </MapErrorBoundary>
         </Box>
+      )}
+      {isLoading && <MapLoadingOverlay label={t('map.loading')} />}
+      {/* Client-only: the prerendered HTML cannot know the `?tech=` query. */}
+      {isClient && effectiveStatus !== 'error' && (
+        <DataSelector value={technologies} onChange={setTechnologies} />
       )}
       {effectiveStatus === 'error' && <MapErrorCard onRetry={handleRetry} />}
     </Box>

@@ -33,7 +33,7 @@ Node >=26, pnpm 12 (`packageManager` pinned). Vite, React 19, React Router (fram
 - `app/root.tsx`: html shell and providers (ThemeModeProvider, cookie consent). Side-effect imports for fontsource, i18n, `mapbox-gl/dist/mapbox-gl.css` and the component-library CSS.
 - Layout: `100dvh` flex column, `overflow: hidden`. Navbar is fixed at 64px; `main` is `flex: 1`. The About page scrolls inside `main`.
 - iOS standalone PWA: `apple-mobile-web-app-status-bar-style` is `black-translucent` and the viewport has `viewport-fit=cover`, so content draws under the status bar. The Navbar must add `padding-top: env(safe-area-inset-top)` (height 64px + inset), and floating cards must respect the left, right and bottom safe-area insets.
-- Folders: `components/` (PascalCase folder per component, `Name/Name.tsx` + `Name/Name.test.tsx`, sub-components nested), `hooks/`, `lib/` (fetcher, API types, formatters, seo), `ui/` (theme), `i18n/`, `types/`, `test/`. No barrel `index.ts` files. Import via the `@/*` alias for `app/*`, never deep relative paths.
+- Folders: `components/` (PascalCase folder per component, `Name/Name.tsx` + `Name/Name.test.tsx`, sub-components nested), `hooks/`, `lib/` (fetcher, API types, technology mapping, formatters, seo), `ui/` (theme), `i18n/`, `types/`, `test/`. No barrel `index.ts` files. Import via the `@/*` alias for `app/*`, never deep relative paths.
 - Components are function declarations with an explicit `React.JSX.Element` return type. Route modules use default exports; other components and hooks use named exports.
 
 ## Theming (overrides DESIGN.md §3.4 mechanics, not its values)
@@ -49,13 +49,13 @@ Node >=26, pnpm 12 (`packageManager` pinned). Vite, React 19, React Router (fram
 
 - `app/i18n/index.ts`: languages `en` and `es`, single namespace `translation`, `fallbackLng: 'en'` (overrides DESIGN.md's ES default). Detection order: localStorage `spainantennas:lang`, then navigator. `useSuspense: false`.
 - Initial language is a fixed `lng: 'es'`, so prerendered HTML and hydration match. Detection runs once after mount: the root `Layout` effect calls `changeLanguage()` with no argument. Detector caching is off (`caches: []`). Only explicit choices are persisted, via `setLanguage(lng)` from `@/i18n`; the language selector must use it.
-- `locales/en.json` is the canonical key set: add keys there first. Keys are typed via `i18next.d.ts`. Keys from DESIGN.md §8 (`nav.*`, `filter.*`, `theme.toggle`, `language`). No hard-coded user-visible strings. Keep `<html lang>` in sync.
+- `locales/en.json` is the canonical key set: add keys there first. Keys are typed via `i18next.d.ts`. Keys from DESIGN.md §8 (`nav.*`, `filter.*`, `theme.toggle`, `language`). Technology labels (`TV`, `DAB+`, `AM-MW`, `FM`) are the same in both languages but still go through i18n. No hard-coded user-visible strings. Keep `<html lang>` in sync.
 - Language selector: segmented ES|EN control per DESIGN.md §6.5.
 
 ## Data (backend facts)
 
 - All reads are public. Map markers come from `GET /map` (below); there is no bbox or tile endpoint. `perPage` is capped at 100. The rate limit is 1000 requests per 15 min per IP. Unknown or empty query params return 400. Send `+` as `%2B`.
-- Antenna "type" is derived from the transmitter `technology`: **Radio** = `FM,AM-MW,AM-LW`, **TV** = `TDT`, **DAB** = `DAB+`. A placement can hold several types.
+- The UI filters by transmitter `technology`, one checkbox each, in this order: **TV** (`TDT`), **DAB+**, **AM-MW**, **FM**. URL slugs are `tv`, `dab`, `am-mw`, `fm`. The mapping (slug, API value, label key, color) lives in `app/lib/technologies.ts`. `AM-LW` exists in the API but has no data, so it is not offered. A placement can hold several technologies. Colors: TV uses `theme.sa.antenna.tv`, DAB+ uses `dab`, and AM-MW and FM share `radio`.
 - `GET /map`: every placement with coordinates as GeoJSON, not paginated, sorted by id. Optional filters `status`, `type`, `technology` (comma lists, same rules as `/placement`). Response `{ status: "success", total, data: { type: "FeatureCollection", features } }`; each feature is a Point `[lon, lat]` with `properties: { id, technologies }`, where `technologies` lists all of the placement's distinct technologies (even when filtered) in the order `AM-LW, AM-MW, FM, TDT, DAB+`. Sent with `Cache-Control: public, max-age=300` and an ETag, so reloads within 5 min cost no request. All types together are ~7k features, ~80 KB gzip.
 - `location.lat` and `location.lon` are nullable as a pair; `GET /map` already leaves out placements without coordinates. `frequencykHz` is always in kHz: format FM in MHz, AM in kHz, TV as channel number (`(f - 474000) / 8000 + 21`).
 - `app/lib/fetcher.ts`: a typed `fetcher<T>` that throws on non-OK responses. API types live in `app/lib/types.ts`, mirroring the backend `spainantennasTypes.ts`.
@@ -63,11 +63,24 @@ Node >=26, pnpm 12 (`packageManager` pinned). Vite, React 19, React Router (fram
 ## Map page
 
 - Map: react-map-gl `<Map>`, rendered client-only (lazy or after mount) so prerender never evaluates mapbox-gl. Style `mapbox://styles/mapbox/{light|dark}-v11` follows the theme mode. Initial view covers the peninsula and the Balearics (center ~`[-3.7, 40.2]`, zoom ~5), with panning unrestricted.
-- Loading: one SWR hook per type (`useMapPoints(type)`) that fetches only while the type is checked. It calls `GET /map?technology=<list>` (Radio `FM,AM-MW,AM-LW`, TV `TDT`, DAB `DAB%2B`) and returns its `data` FeatureCollection. One request per type, never `/placement` pages. Cache it with no focus or reconnect revalidation.
-- One clustered source for all types: a `useMemo` merges the features of the checked types, deduped by `properties.id`, into one `<Source type="geojson" cluster>`. Unchecking a type drops its features from the merge; it never refetches (SWR cache). Tune `clusterRadius`/`clusterMaxZoom` visually.
-- Layers (DESIGN.md §6.8): a cluster `circle` layer (neutral `--color-surface` circle) plus a `symbol` layer with `point_count_abbreviated` (`--color-text`, Saira 600); clicking a cluster eases to `getClusterExpansionZoom`. An unclustered `circle` layer (radius 5, stroke 2, ring color from the theme), filled by type: the first checked type (order Radio, TV, DAB) found in `properties.technologies`.
-- Filter state lives in the URL: `?types=radio,tv,dab`, read and written via `useSearchParams`. A missing param means all three are checked. FilterCard follows DESIGN.md §6.6–6.7.
-- Popup: clicking a marker opens a DESIGN.md §6.11 card. Placements often share exact coordinates (807 placements on 350 spots, up to 10 per spot) and clustering never separates them, so take every unclustered feature under the click (`queryRenderedFeatures` at the point), dedupe their ids (max 100) and lazily SWR-fetch them in one `GET /placement?id=a,b,c`. For each placement show site operator, status, postcode, then the transmitters of the currently checked types (type dot, station name, broadcaster, formatted frequency, power in kW). The list scrolls when long. Close with ×, Esc or a map click.
+- Loading: one SWR hook per technology (`useMapPoints(technology)`) that fetches only while the technology is checked. It calls `GET /map?technology=<API value>` (`TDT`, `DAB%2B`, `AM-MW` or `FM`) and returns its `data` FeatureCollection. One request per technology, never `/placement` pages. Cache it with no focus or reconnect revalidation.
+- One clustered source for all technologies: a `useMemo` merges the features of the checked technologies, deduped by `properties.id`, into one `<Source type="geojson" cluster>`. Unchecking a technology drops its features from the merge; it never refetches (SWR cache). Tune `clusterRadius`/`clusterMaxZoom` visually.
+- Layers (DESIGN.md §6.8): a cluster `circle` layer (neutral `--color-surface` circle) plus a `symbol` layer with `point_count_abbreviated` (`--color-text`, Saira 600); clicking a cluster eases to `getClusterExpansionZoom`. An unclustered `circle` layer (radius 5, stroke 2, ring color from the theme), filled with the color of the first checked technology (order TV, DAB+, AM-MW, FM) found in `properties.technologies`.
+- Filter state lives in the URL as `?tech=tv,dab,am-mw,fm`, read and written via `useTechnologyFilter()` (`app/hooks/`).
+  - A missing param means all four are checked, and checking all four removes the param.
+  - `?tech=` (empty) means none is checked. This is allowed and shows an empty map.
+  - Unknown values are ignored.
+  - Writes use display order and literal commas, and replace the history entry.
+- Data selector: `DataSelector` (DESIGN.md §6.6–6.7, §6.12) is controlled by that hook.
+  - It renders client-only, because the prerendered HTML cannot know the query.
+  - From `md` up it is the always-open card.
+  - Below `md` it collapses into a frosted 44px toggle (`SlidersHorizontal`, `X` when open), and the card opens 8px below it. Visibility is CSS-only.
+  - It closes on X, Esc (focus returns to the toggle) or a click outside, never on a checkbox toggle.
+  - It is hidden while the map shows its error card.
+- Loading overlay: `MapLoadingOverlay` (DESIGN.md §6.13) shows instantly while the map initializes or while any checked technology is loading.
+  - It applies a 2px backdrop blur, shows a centered spinner and catches pointer events. The map wrapper is `inert` meanwhile.
+  - The data selector stays above it and usable.
+- Popup: clicking a marker opens a DESIGN.md §6.11 card. Placements often share exact coordinates (807 placements on 350 spots, up to 10 per spot) and clustering never separates them, so take every unclustered feature under the click (`queryRenderedFeatures` at the point), dedupe their ids (max 100) and lazily SWR-fetch them in one `GET /placement?id=a,b,c`. For each placement show site operator, status, postcode, then the transmitters of the currently checked technologies (color dot, station name, broadcaster, formatted frequency, power in kW). The list scrolls when long. Close with ×, Esc or a map click.
 
 ## Testing
 

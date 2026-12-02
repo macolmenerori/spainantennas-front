@@ -6,8 +6,11 @@
     "appName": "SpainAntennas"
   },
   "filter": {
-    "dab": "DAB",
-    "radio": "Radio",
+    "amMw": "AM-MW",
+    "close": "Hide filters",
+    "dab": "DAB+",
+    "fm": "FM",
+    "open": "Show filters",
     "title": "Antennas",
     "tv": "TV"
   },

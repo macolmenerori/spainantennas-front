@@ -27,8 +27,8 @@ This document describes the visual theme of **SpainAntennas**, a React web app t
 Fallback stack:
 
 ```css
---font-display: "Michroma", "Saira", system-ui, sans-serif;
---font-body: "Saira", system-ui, -apple-system, "Segoe UI", sans-serif;
+--font-display: 'Michroma', 'Saira', system-ui, sans-serif;
+--font-body: 'Saira', system-ui, -apple-system, 'Segoe UI', sans-serif;
 ```
 
 Loading (in `index.html`):
@@ -101,13 +101,13 @@ The accent is a **pure blue** (hue ≈ 220–225°), neither cyan-leaning nor vi
 
 ### 3.2 Antenna type colors
 
-Antenna types are color-coded. These colors appear **only** in map markers and in the small dot next to each filter option, never in general UI chrome.
+Antenna types are color-coded. These colors appear **only** in map markers and in the small dot next to each filter option, never in general UI chrome. The filter offers one option per technology; FM and AM-MW share the radio color.
 
-| Type          | Token           | Light              | Dark      |
-| ------------- | --------------- | ------------------ | --------- |
-| Radio (FM/AM) | `--color-radio` | `#D4A106` (yellow) | `#F2C94C` |
-| TV            | `--color-tv`    | `#1E9E5A` (green)  | `#4CC38A` |
-| DAB           | `--color-dab`   | `#3B6FF0` (blue)   | `#7AA7FF` |
+| Type              | Token           | Light              | Dark      |
+| ----------------- | --------------- | ------------------ | --------- |
+| Radio (FM, AM-MW) | `--color-radio` | `#D4A106` (yellow) | `#F2C94C` |
+| TV (TDT)          | `--color-tv`    | `#1E9E5A` (green)  | `#4CC38A` |
+| DAB (DAB+)        | `--color-dab`   | `#3B6FF0` (blue)   | `#7AA7FF` |
 
 ### 3.3 Map placeholder / map palette
 
@@ -145,12 +145,11 @@ Switch the map style together with the app theme. If customizing those styles (o
   --color-radio: #d4a106;
   --color-tv: #1e9e5a;
   --color-dab: #3b6ff0;
-  --shadow-float:
-    0 1px 2px rgba(16, 24, 40, 0.06), 0 4px 14px rgba(16, 24, 40, 0.07);
+  --shadow-float: 0 1px 2px rgba(16, 24, 40, 0.06), 0 4px 14px rgba(16, 24, 40, 0.07);
   color-scheme: light;
 }
 
-[data-theme="dark"] {
+[data-theme='dark'] {
   --color-bg: #1e2a3a;
   --color-surface: #253346;
   --color-surface-2: #2d3c51;
@@ -166,8 +165,7 @@ Switch the map style together with the app theme. If customizing those styles (o
   --color-radio: #f2c94c;
   --color-tv: #4cc38a;
   --color-dab: #7aa7ff;
-  --shadow-float:
-    0 1px 2px rgba(5, 10, 20, 0.3), 0 6px 18px rgba(5, 10, 20, 0.28);
+  --shadow-float: 0 1px 2px rgba(5, 10, 20, 0.3), 0 6px 18px rgba(5, 10, 20, 0.28);
   color-scheme: dark;
 }
 ```
@@ -203,7 +201,7 @@ Key spacings used:
 
 There is **one** shadow token, `--shadow-float` (values in §3.4). It is used by every element that sits above the map or content: navbar, filter card, zoom controls. Do not create stronger shadows, and do not combine shadows with borders on the same element.
 
-Z-order: map (0) → markers (1) → floating cards/controls (2) → navbar (3) → popovers/menus (10+).
+Z-order: map (0) → markers and the loading overlay (1) → floating cards/controls (2) → navbar (3) → popovers/menus (10+).
 
 ### 4.4 Motion
 
@@ -219,9 +217,10 @@ Subtle and fast. Use `150ms` for color changes (hover, checkbox) and `200ms` for
 ├──────────────────────────────────────────────────────────────────────┤
 │ ┌──────────────┐                                                     │
 │ │ ANTENNAS     │                                                     │
-│ │ ☑ RADIO    ● │                                                     │
-│ │ ☑ TV       ● │            full-bleed Mapbox map                    │
-│ │ ☑ DAB      ● │                                                     │
+│ │ ☑ TV       ● │                                                     │
+│ │ ☑ DAB+     ● │            full-bleed Mapbox map                    │
+│ │ ☑ AM-MW    ● │                                                     │
+│ │ ☑ FM       ● │                                                     │
 │ └──────────────┘                                              ┌───┐  │
 │                                                               │ + │  │
 │                                                               │ − │  │
@@ -236,7 +235,7 @@ Subtle and fast. Use `150ms` for color changes (hover, checkbox) and `200ms` for
 ### 5.1 Responsive
 
 - Below ~640px the navbar wraps: logo + links on one row, controls on the next, or move nav links into a compact menu; keep all controls ≥ 44px touch height.
-- The filter card stays top-left at 16px; it may collapse to a single button that opens it on very small screens.
+- Below `md` (900px, the same breakpoint as the navbar menu) the filter card collapses into the filter button (§6.12), which opens the card below itself.
 - About column keeps 24px side padding.
 
 ---
@@ -306,10 +305,10 @@ An outline antenna mast emitting two pairs of radio-wave arcs, drawn in `--color
 - Absolutely positioned over the map: `top: 16px; left: 16px;`, width **200px**.
 - Background `--color-surface`, radius 4px, `--shadow-float`, padding `16px 16px 10px`. No border.
 - Title: `caption-display` style (Michroma 10px, uppercase, 0.22em, `--color-text-muted`), margin-bottom 8px. Text: EN `Antennas` · ES `Antenas`.
-- Rows in this order: **Radio, TV, DAB**. Each row is a `<label>`: flex, `gap: 12px`, `min-height: 36px`, cursor pointer, containing:
+- Rows in this order: **TV, DAB+, AM-MW, FM**. Each row is a `<label>`: flex, `gap: 12px`, `min-height: 36px` (44px below `md`, as a touch target), cursor pointer, containing:
   1. the checkbox (§6.7),
   2. the label text (`label` style, `--color-text`, `flex: 1`),
-  3. an 8px color dot in the antenna type color, aligned right. The dot fades to `opacity: 0.35` when the type is unchecked.
+  3. an 8px color dot in the antenna type color (§3.2), aligned right. The dot fades to `opacity: 0.35` when the option is unchecked.
 - No antenna counts are shown.
 
 ### 6.7 Checkbox
@@ -337,7 +336,7 @@ Classic square checkbox, custom-drawn on a native `<input type="checkbox">`:
   border-color: var(--color-accent);
 }
 .checkbox:checked::after {
-  content: "";
+  content: '';
   width: 8px;
   height: 4px;
   border-left: 2px solid var(--color-on-accent);
@@ -379,6 +378,20 @@ Checkboxes are always accent blue when checked, regardless of antenna type.
 
 If antenna popups are added, they follow the card recipe: `--color-surface`, radius 4px, `--shadow-float`, padding 12–16px, no border. Title in Saira 600 14px; type shown as a dial label with its color dot; details in Saira 13px `--color-text-muted`.
 
+### 6.12 Filter button (mobile)
+
+- Shown below `md` only, in the filter card's place: `top: 16px; left: 16px` (plus the left safe-area inset).
+- A 44×44px icon button, radius 4px, `--shadow-float`, icon 20px in `--color-text`: Lucide `sliders-horizontal` when closed, `x` when open. `aria-label` "Show filters" / "Hide filters", with `aria-expanded`.
+- **Frosted:** `--color-surface` at 75% opacity with `backdrop-filter: blur(8px)`, so the map shows through faintly. Hover: `--color-surface-2` at 85%.
+- When open, the filter card (§6.6, solid as always) appears 8px below the button. Toggling options keeps it open. It closes on the button, Escape (focus returns to the button) or a click/tap outside. Mobile always starts closed.
+
+### 6.13 Loading overlay
+
+- Covers the whole map while the map or its data loads: `inset: 0`, z-order 1 (above the map, below floating cards), `backdrop-filter: blur(2px)`, no tint.
+- A centered MUI circular spinner in `--color-accent`, with an `aria-label`.
+- It catches pointer events and the map is `inert`, so the map cannot be used while loading. The filter card and button stay above it, sharp and usable.
+- It appears instantly, with no delay.
+
 ---
 
 ## 7. Iconography
@@ -394,16 +407,19 @@ If antenna popups are added, they follow the card recipe: `--color-surface`, rad
 
 Supported languages: **ES** and **EN**. All UI strings come from translation files; no hard-coded copy. Keep labels short, as they render uppercase with wide tracking. Set `<html lang>` to the active language.
 
-| Key                 | EN        | ES          |
-| ------------------- | --------- | ----------- |
-| nav.map             | Map       | Mapa        |
-| nav.about           | About     | Acerca de   |
-| filter.title        | Antennas  | Antenas     |
-| filter.radio        | Radio     | Radio       |
-| filter.tv           | TV        | TV          |
-| filter.dab          | DAB       | DAB         |
-| theme.toggle (aria) | Dark mode | Modo oscuro |
-| language (aria)     | Language  | Idioma      |
+| Key                 | EN           | ES              |
+| ------------------- | ------------ | --------------- |
+| nav.map             | Map          | Mapa            |
+| nav.about           | About        | Acerca de       |
+| filter.title        | Antennas     | Antenas         |
+| filter.tv           | TV           | TV              |
+| filter.dab          | DAB+         | DAB+            |
+| filter.amMw         | AM-MW        | AM-MW           |
+| filter.fm           | FM           | FM              |
+| filter.open (aria)  | Show filters | Mostrar filtros |
+| filter.close (aria) | Hide filters | Ocultar filtros |
+| theme.toggle (aria) | Dark mode    | Modo oscuro     |
+| language (aria)     | Language     | Idioma          |
 
 ---
 
@@ -430,7 +446,7 @@ Supported languages: **ES** and **EN**. All UI strings come from translation fil
 
 - Don't use pure black or near-black in dark mode; the background is slate blue `#1E2A3A`.
 - Don't bold Michroma or use it for body text.
-- Don't add gradients, glows, textures, glassmorphism, skeuomorphic dials, or decorative radio graphics.
+- Don't add gradients, glows, textures, glassmorphism, skeuomorphic dials, or decorative radio graphics. The only blur allowed is on the mobile filter button (§6.12) and the loading overlay (§6.13).
 - Don't add colors beyond the tokens; antenna type colors stay on markers and filter dots.
 - Don't use hard borders around floating cards, sharp corners, or pill-shaped buttons.
 - Don't use underlines or pills to mark the active nav link; use weight and color.
