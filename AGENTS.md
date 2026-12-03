@@ -29,7 +29,7 @@ Node >=26, pnpm 12 (`packageManager` pinned). Vite, React 19, React Router (fram
 ## Architecture
 
 - `react-router.config.ts`: `ssr: false`, `buildDirectory: 'dist'`, prerender `/`, `/about`, `/404`. Custom `entry.client.tsx` (HydratedRouter; in prod also starts Datadog RUM and registers `/sw.js`) and `entry.server.tsx`.
-- `app/routes.ts`: a `layout('components/Layout/Layout.tsx')` wrapping `/` (MapPage), `/about` (AboutPage) and `*` (NotFoundPage). Route modules live in `app/pages/<Name>/<Name>.tsx`. Each one exports `meta` via `buildMeta` from `app/lib/seo.ts` and renders a visually hidden h1, except the About page, whose visible title is its h1.
+- `app/routes.ts`: a `layout('components/Layout/Layout.tsx')` wrapping `/` (MapPage), `/about` (AboutPage) and `*` (NotFoundPage). Route modules live in `app/pages/<Name>/<Name>.tsx`. Each one exports `meta` via `buildMeta` from `app/lib/seo.ts` and renders a visually hidden h1, except the About and NotFound pages, whose visible titles are their h1.
 - `app/root.tsx`: html shell and providers (ThemeModeProvider, cookie consent). Side-effect imports for fontsource, i18n, `mapbox-gl/dist/mapbox-gl.css` and the component-library CSS.
 - Layout: `100dvh` flex column, `overflow: hidden`. Navbar is fixed at 64px; `main` is `flex: 1`. The About page scrolls inside `main`.
 - iOS standalone PWA: `apple-mobile-web-app-status-bar-style` is `black-translucent` and the viewport has `viewport-fit=cover`, so content draws under the status bar. The Navbar must add `padding-top: env(safe-area-inset-top)` (height 64px + inset), and floating cards must respect the left, right and bottom safe-area insets.

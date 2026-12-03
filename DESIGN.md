@@ -423,6 +423,13 @@ Clicking or tapping an unclustered marker (within 12px of it) opens the details 
 - It catches pointer events and the map is `inert`, so the map cannot be used while loading. The filter card and button stay above it, sharp and usable.
 - It appears instantly, with no delay.
 
+### 6.14 404 page
+
+- Shown for any URL other than the map and About. Content centered horizontally and vertically in the main area, `--color-bg`, text centered, padding 48px 24px. No illustration.
+- Title (`display-lg`, `--color-text`), margin-bottom 16px. EN `Page not found` · ES `Página no encontrada`. The title is the page's h1 (no visually hidden h1 on this page).
+- Paragraph `body-lg` in `--color-text-muted`, margin-bottom 32px. EN "Seems like the page you requested does not exist" · ES "Parece que la página que buscas no existe".
+- Button styled as the map error card's Retry (outlined, `label` type, `--color-accent` text, 1px `--color-border` border, radius 4px), a link to the map. EN `Return to map` · ES `Volver al mapa`.
+
 ---
 
 ## 7. Iconography

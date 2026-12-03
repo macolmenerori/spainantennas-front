@@ -69,6 +69,11 @@
     "map": "Mapa",
     "openMenu": "Abrir menú"
   },
+  "notFound": {
+    "backToMap": "Volver al mapa",
+    "body": "Parece que la página que buscas no existe",
+    "title": "Página no encontrada"
+  },
   "theme": {
     "toggle": "Modo oscuro"
   }
