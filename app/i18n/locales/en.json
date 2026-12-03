@@ -1,6 +1,11 @@
 {
   "about": {
-    "h1": "About SpainAntennas"
+    "credits": "Made by <authorLink>Miguel Colmenero</authorLink> · <sourceLink>Source code</sourceLink>",
+    "project": {
+      "body": "As a radio enthusiast, I've always wanted a centralized place where I could check radio stations near me. In Spain, this was almost impossible, as there is no official dataset with all radio and TV transmitters. That's why I did (exhaustive) research to find all transmitters along with their locations in Spain. Feel free to open a <issueLink>GitHub issue</issueLink> on this project's repo if you find any error or mismatch in the data, or stations that do not appear.",
+      "heading": "About this project"
+    },
+    "title": "About"
   },
   "common": {
     "appName": "SpainAntennas"

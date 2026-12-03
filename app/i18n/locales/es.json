@@ -1,6 +1,11 @@
 {
   "about": {
-    "h1": "Acerca de SpainAntennas"
+    "credits": "Hecho por <authorLink>Miguel Colmenero</authorLink> · <sourceLink>Código fuente</sourceLink>",
+    "project": {
+      "body": "Como aficionado a la radio, siempre he querido tener un lugar centralizado donde consultar las emisoras de radio cercanas. En España esto era casi imposible, ya que no existe un conjunto de datos oficial con todos los transmisores de radio y televisión. Por eso hice una investigación (exhaustiva) para encontrar todos los transmisores y sus ubicaciones en España. Si encuentras algún error o discrepancia en los datos, o emisoras que no aparecen, no dudes en abrir una <issueLink>issue en GitHub</issueLink> en el repositorio del proyecto.",
+      "heading": "Sobre este proyecto"
+    },
+    "title": "Acerca de"
   },
   "common": {
     "appName": "SpainAntennas"

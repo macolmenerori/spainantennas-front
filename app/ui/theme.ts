@@ -190,6 +190,7 @@ const variants = {
   },
   bodyLg: { fontFamily: BODY, fontSize: 18, fontWeight: 400, lineHeight: 1.7 },
   body: { fontFamily: BODY, fontSize: 16, fontWeight: 400, lineHeight: 1.75 },
+  bodySm: { fontFamily: BODY, fontSize: 14, fontWeight: 400, lineHeight: 1.6 },
   fine: { fontFamily: BODY, fontSize: 11, fontWeight: 400, lineHeight: 1.3 }
 } satisfies Record<string, CSSProperties>;
 
@@ -205,6 +206,7 @@ const variantMapping: Record<string, string> = {
   eyebrow: 'span',
   bodyLg: 'p',
   body: 'p',
+  bodySm: 'p',
   fine: 'span'
 };
 
@@ -263,6 +265,7 @@ declare module '@mui/material/styles' {
     eyebrow: CSSProperties;
     bodyLg: CSSProperties;
     body: CSSProperties;
+    bodySm: CSSProperties;
     fine: CSSProperties;
   }
   interface TypographyVariantsOptions {
@@ -276,6 +279,7 @@ declare module '@mui/material/styles' {
     eyebrow?: CSSProperties;
     bodyLg?: CSSProperties;
     body?: CSSProperties;
+    bodySm?: CSSProperties;
     fine?: CSSProperties;
   }
 }
@@ -292,6 +296,7 @@ declare module '@mui/material/Typography' {
     eyebrow: true;
     bodyLg: true;
     body: true;
+    bodySm: true;
     fine: true;
   }
 }

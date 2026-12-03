@@ -72,6 +72,7 @@ Small Michroma captions (e.g. the filter card title) use `font-size: 10px; lette
 | `eyebrow`         | Saira    | 12px / 1.4         | 500              | 0.22em   | UPPERCASE                   | Small kicker above page titles (accent color) |
 | `body-lg`         | Saira    | 18px / 1.7         | 400              | normal   | Sentence                    | Lead paragraph                                |
 | `body`            | Saira    | 16px / 1.75        | 400              | normal   | Sentence                    | Body paragraphs (muted color)                 |
+| `body-sm`         | Saira    | 14px / 1.6         | 400              | normal   | Sentence                    | Small print: About credits (muted color)      |
 | `fine`            | Saira    | 11px / 1.3         | 400              | normal   | Sentence                    | Map attribution, legal                        |
 
 ---
@@ -389,7 +390,9 @@ Checkboxes are always accent blue when checked, regardless of antenna type.
 - 1px divider in `--color-border`, margin-bottom 32px.
 - Lead paragraph `body-lg` in `--color-text`; further paragraphs `body` in `--color-text-muted`; paragraph spacing 20px.
 - Section headings `display-md` (Michroma 16px), margin `48px 0 16px`.
-- Links: `--color-accent`, underlined, `text-underline-offset: 3px`.
+- Links: `--color-accent`, underlined, `text-underline-offset: 3px`, open in a new tab.
+- The title is the page's h1 (no visually hidden h1 on this page); section headings are h2.
+- Credits footer: a 1px divider in `--color-border` 48px below the last paragraph, then 24px below it a `body-sm` line in `--color-text-muted`: "Made by [author] · [Source code]". The author name links to the author's site, "Source code" to the frontend repo.
 
 ### 6.11 Antenna details
 
@@ -473,6 +476,17 @@ Antenna details (`details.*`):
 | details.showLess              | Show less        | Mostrar menos         |
 
 `details.columnsFull.*` holds the full header words for screen readers (Technology / Tecnología, Frequency / Frecuencia, …).
+
+About page (`about.*`):
+
+| Key                   | EN                 | ES                  |
+| --------------------- | ------------------ | ------------------- |
+| about.title           | About              | Acerca de           |
+| about.project.heading | About this project | Sobre este proyecto |
+| about.project.body    | Project paragraph  | Párrafo del proyecto |
+| about.credits         | Made by … · Source code | Hecho por … · Código fuente |
+
+`about.project.body` and `about.credits` contain `<issueLink>`, `<authorLink>` and `<sourceLink>` tags, rendered as links with `Trans`. The eyebrow reuses `common.appName`.
 
 ---
 
