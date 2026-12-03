@@ -2,6 +2,7 @@ import React, { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Links, Meta, Outlet, Scripts, ScrollRestoration } from 'react-router';
 
+import { CustomCookieConsent } from '@/components/CustomCookieConsent/CustomCookieConsent';
 import i18next from '@/i18n';
 import { ThemeModeProvider } from '@/ui/ThemeModeProvider';
 
@@ -57,6 +58,7 @@ export default function App(): React.JSX.Element {
   return (
     <ThemeModeProvider>
       <Outlet />
+      <CustomCookieConsent />
     </ThemeModeProvider>
   );
 }

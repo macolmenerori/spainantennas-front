@@ -41,9 +41,15 @@ export default defineConfig({
     host: true
   },
 
-  // The component library imports its own CSS from JS; bundle it so the prerender
-  // (server build) runs it through Vite instead of Node.
+  // Pre-bundle in dev: react-cookie-consent ships a UMD `main` next to its ESM `module`.
+  optimizeDeps: {
+    include: ['react-cookie-consent']
+  },
+
+  // Bundle these in the server build so the prerender runs them through Vite instead of Node:
+  // the component library imports its own CSS from JS, and Node would load
+  // react-cookie-consent's UMD `main`, which has no named `CookieConsent` export.
   ssr: {
-    noExternal: ['@macolmenerori/component-library']
+    noExternal: ['@macolmenerori/component-library', 'react-cookie-consent']
   }
 });
