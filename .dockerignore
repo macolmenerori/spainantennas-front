@@ -1,0 +1,8 @@
+node_modules
+dist
+coverage
+.react-router
+.git
+.github
+docker
+.DS_Store
