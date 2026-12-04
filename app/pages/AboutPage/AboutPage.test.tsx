@@ -1,4 +1,7 @@
-import AboutPage from '@/pages/AboutPage/AboutPage';
+import type { MetaArgs } from 'react-router';
+
+import { SITE_URL } from '@/lib/site';
+import AboutPage, { meta } from '@/pages/AboutPage/AboutPage';
 import { render, screen } from '@/test/test-utils';
 
 describe('AboutPage', () => {
@@ -37,5 +40,18 @@ describe('AboutPage', () => {
     render(<AboutPage />);
 
     expect(screen.getByText(/Made by/)).toHaveTextContent('Made by Miguel Colmenero · Source code');
+  });
+
+  it('sets translated meta with a canonical on /about and no structured data', () => {
+    const tags = meta({} as MetaArgs) ?? [];
+
+    expect(tags).toContainEqual({ title: 'About – SpainAntennas' });
+    expect(tags).toContainEqual({
+      name: 'description',
+      content:
+        'Why SpainAntennas exists, where the data comes from and how to report errors or missing stations.'
+    });
+    expect(tags).toContainEqual({ tagName: 'link', rel: 'canonical', href: `${SITE_URL}/about` });
+    expect(tags.some((tag) => 'script:ld+json' in tag)).toBe(false);
   });
 });

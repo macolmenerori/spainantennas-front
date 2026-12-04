@@ -1,6 +1,9 @@
 {
   "compilerOptions": {
     "allowJs": true,
+    // scripts/ run under plain Node (native type stripping), which needs explicit .ts
+    // extensions in relative imports. Requires noEmit; Vite does the actual build.
+    "allowImportingTsExtensions": true,
     "allowSyntheticDefaultImports": true,
     "esModuleInterop": true,
     "forceConsistentCasingInFileNames": true,
@@ -8,6 +11,7 @@
     "lib": ["dom", "dom.iterable", "esnext"],
     "module": "esnext",
     "moduleResolution": "bundler",
+    "noEmit": true,
     "noImplicitAny": true,
     "noImplicitThis": true,
     "noUnusedLocals": true,

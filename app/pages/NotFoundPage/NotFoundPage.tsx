@@ -8,9 +8,12 @@ import Button from '@mui/material/Button';
 import { useTheme } from '@mui/material/styles';
 import Typography from '@mui/material/Typography';
 
-// TODO: replace hard-coded strings with i18n keys and buildMeta once i18n and seo.ts exist.
+import i18next from '@/i18n';
+
+// Not indexable: no canonical and no social tags.
 export const meta: MetaFunction = () => [
-  { title: 'Page not found – SpainAntennas' },
+  { title: i18next.t('seo.notFound.title') },
+  { name: 'description', content: i18next.t('seo.notFound.description') },
   { name: 'robots', content: 'noindex' }
 ];
 

@@ -1,9 +1,11 @@
 import React, { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
+import type { LinksFunction } from 'react-router';
 import { Links, Meta, Outlet, Scripts, ScrollRestoration } from 'react-router';
 
 import { CustomCookieConsent } from '@/components/CustomCookieConsent/CustomCookieConsent';
 import i18next from '@/i18n';
+import { preconnectLinks } from '@/lib/seo';
 import { ThemeModeProvider } from '@/ui/ThemeModeProvider';
 
 import '@macolmenerori/component-library/theme-switch-css';
@@ -15,6 +17,8 @@ import '@fontsource/saira/latin-400.css';
 import '@fontsource/saira/latin-500.css';
 import '@fontsource/saira/latin-600.css';
 import '@fontsource/saira/latin-700.css';
+
+export const links: LinksFunction = () => preconnectLinks(import.meta.env.VITE_API_BASE_URL);
 
 export function Layout({ children }: { children: React.ReactNode }): React.JSX.Element {
   const { i18n } = useTranslation();

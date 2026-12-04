@@ -79,6 +79,22 @@
     "body": "Parece que la página que buscas no existe",
     "title": "Página no encontrada"
   },
+  "seo": {
+    "about": {
+      "description": "Por qué existe SpainAntennas, de dónde salen los datos y cómo reportar errores o emisoras que faltan.",
+      "title": "Acerca de – SpainAntennas"
+    },
+    "map": {
+      "description": "Mapa interactivo de los centros emisores de TDT, DAB+, FM y AM en España: ubicación, frecuencias, emisoras y operadores.",
+      "title": "Mapa de antenas de radio y TV en España – SpainAntennas"
+    },
+    "noscript": "SpainAntennas necesita JavaScript para mostrar el mapa de antenas. <aboutLink>Más información sobre el proyecto</aboutLink>.",
+    "notFound": {
+      "description": "La página que buscas no existe.",
+      "title": "Página no encontrada – SpainAntennas"
+    },
+    "ogImageAlt": "SpainAntennas: mapa de antenas de radio y TV en España"
+  },
   "theme": {
     "toggle": "Modo oscuro"
   }

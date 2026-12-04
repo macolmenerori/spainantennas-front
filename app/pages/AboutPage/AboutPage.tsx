@@ -7,12 +7,20 @@ import Divider from '@mui/material/Divider';
 import Link from '@mui/material/Link';
 import Typography from '@mui/material/Typography';
 
+import i18next from '@/i18n';
+import { buildMeta } from '@/lib/seo';
+
 const ISSUES_URL = 'https://github.com/macolmenerori/spainantennas-back/issues';
 const AUTHOR_URL = 'https://miguelcolmenero.net';
 const SOURCE_URL = 'https://github.com/macolmenerori/spainantennas-front';
 
-// TODO: replace hard-coded strings with i18n keys and buildMeta once i18n and seo.ts exist.
-export const meta: MetaFunction = () => [{ title: 'About – SpainAntennas' }];
+export const meta: MetaFunction = () =>
+  buildMeta({
+    path: '/about',
+    title: i18next.t('seo.about.title'),
+    description: i18next.t('seo.about.description'),
+    imageAlt: i18next.t('seo.ogImageAlt')
+  });
 
 type ExternalLinkProps = {
   href: string;

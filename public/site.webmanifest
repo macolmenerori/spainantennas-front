@@ -1,8 +1,8 @@
 {
   "name": "SpainAntennas",
   "short_name": "SpainAntennas",
-  "description": "Radio, TV and DAB antenna sites in Spain on an interactive map.",
-  "lang": "en",
+  "description": "Mapa interactivo de los centros emisores de TDT, DAB+, FM y AM en España: ubicación, frecuencias, emisoras y operadores.",
+  "lang": "es",
   "id": "/",
   "start_url": "/",
   "scope": "/",

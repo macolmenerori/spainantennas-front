@@ -2,7 +2,7 @@ import { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 
 import i18n, { setLanguage } from '@/i18n';
-import { Layout } from '@/root';
+import { Layout, links } from '@/root';
 import { waitFor } from '@/test/test-utils';
 
 // The framework-mode components need a router context that unit tests don't have.
@@ -55,5 +55,18 @@ describe('root Layout', () => {
     });
 
     expect(document.documentElement).toHaveAttribute('lang', 'es');
+  });
+});
+
+describe('root links', () => {
+  it('preconnects to the API origin and to Mapbox', () => {
+    expect(links()).toEqual([
+      {
+        rel: 'preconnect',
+        href: new URL(import.meta.env.VITE_API_BASE_URL).origin,
+        crossOrigin: 'anonymous'
+      },
+      { rel: 'preconnect', href: 'https://api.mapbox.com', crossOrigin: 'anonymous' }
+    ]);
   });
 });

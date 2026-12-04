@@ -79,6 +79,22 @@
     "body": "Seems like the page you requested does not exist",
     "title": "Page not found"
   },
+  "seo": {
+    "about": {
+      "description": "Why SpainAntennas exists, where the data comes from and how to report errors or missing stations.",
+      "title": "About – SpainAntennas"
+    },
+    "map": {
+      "description": "Interactive map of TV, DAB+, FM and AM transmitter sites in Spain: locations, frequencies, stations and operators.",
+      "title": "Radio and TV antenna map of Spain – SpainAntennas"
+    },
+    "noscript": "SpainAntennas needs JavaScript to show the antenna map. <aboutLink>Learn more about the project</aboutLink>.",
+    "notFound": {
+      "description": "The page you requested does not exist.",
+      "title": "Page not found – SpainAntennas"
+    },
+    "ogImageAlt": "SpainAntennas: radio and TV antenna map of Spain"
+  },
   "theme": {
     "toggle": "Dark mode"
   }

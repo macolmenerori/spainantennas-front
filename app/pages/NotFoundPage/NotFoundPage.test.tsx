@@ -30,6 +30,17 @@ describe('NotFoundPage', () => {
     const tags = meta({} as MetaArgs);
 
     expect(tags).toContainEqual({ title: 'Page not found – SpainAntennas' });
+    expect(tags).toContainEqual({
+      name: 'description',
+      content: 'The page you requested does not exist.'
+    });
     expect(tags).toContainEqual({ name: 'robots', content: 'noindex' });
+  });
+
+  it('emits no canonical or social tags', () => {
+    const tags = meta({} as MetaArgs) ?? [];
+
+    expect(tags.some((tag) => 'tagName' in tag && tag.tagName === 'link')).toBe(false);
+    expect(tags.some((tag) => 'property' in tag)).toBe(false);
   });
 });

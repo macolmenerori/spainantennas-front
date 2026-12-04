@@ -11,7 +11,8 @@ Node >=26, pnpm 12 (`packageManager` pinned). Vite, React 19, React Router (fram
 ## Commands
 
 - `pnpm dev`: dev server on port 3000 (`react-router dev`)
-- `pnpm build`: generates the sitemap, then `react-router build`. Output in `dist/client`.
+- `pnpm build`: generates the sitemap (`pnpm generate:sitemap`), then `react-router build`. Output in `dist/client`.
+- `pnpm generate:sitemap`: `node scripts/generate-sitemap.ts` (Node's native type stripping, no tsx). Writes `public/sitemap.xml`, which is committed.
 - `pnpm lint` / `pnpm prettify`
 - `pnpm test` (run once) / `pnpm test:watch`
 - Single test: `pnpm vitest run app/components/Navbar/Navbar.test.tsx`, or add `-t "test name"`
@@ -29,7 +30,7 @@ Node >=26, pnpm 12 (`packageManager` pinned). Vite, React 19, React Router (fram
 ## Architecture
 
 - `react-router.config.ts`: `ssr: false`, `buildDirectory: 'dist'`, prerender `/`, `/about`, `/404`. Custom `entry.client.tsx` (HydratedRouter; in prod also starts Datadog RUM and registers `/sw.js`) and `entry.server.tsx`.
-- `app/routes.ts`: a `layout('components/Layout/Layout.tsx')` wrapping `/` (MapPage), `/about` (AboutPage) and `*` (NotFoundPage). Route modules live in `app/pages/<Name>/<Name>.tsx`. Each one exports `meta` via `buildMeta` from `app/lib/seo.ts` and renders a visually hidden h1, except the About and NotFound pages, whose visible titles are their h1.
+- `app/routes.ts`: a `layout('components/Layout/Layout.tsx')` wrapping `/` (MapPage), `/about` (AboutPage) and `*` (NotFoundPage). Route modules live in `app/pages/<Name>/<Name>.tsx`. Each one exports `meta` (see SEO) and renders a visually hidden h1, except the About and NotFound pages, whose visible titles are their h1.
 - `app/root.tsx`: html shell and providers (ThemeModeProvider, cookie consent). Side-effect imports for fontsource, i18n, `mapbox-gl/dist/mapbox-gl.css` and the component-library CSS.
 - Cookie consent: `CustomCookieConsent` (react-cookie-consent, as in eurofuels) renders after `<Outlet />` in `root.tsx`. It is a fixed full-width bottom bar at `theme.sa.z.popover`, with `background.paper` and `shadowFloat`, no border, and safe-area padding. The message is on the left, Decline (outlined) and Accept (contained) on the right; below `md` the buttons drop to their own row. Both buttons only hide the banner and store `true`/`false` in cookie `spainantennasCookieConsent` (150 days). Nothing else, Datadog RUM included, reads that cookie. It shows only after mount, so it is never prerendered.
 - Layout: `100dvh` flex column, `overflow: hidden`. Navbar is fixed at 64px; `main` is `flex: 1`. The About page scrolls inside `main`.
@@ -52,6 +53,22 @@ Node >=26, pnpm 12 (`packageManager` pinned). Vite, React 19, React Router (fram
 - Initial language is a fixed `lng: 'es'`, so prerendered HTML and hydration match. Detection runs once after mount: the root `Layout` effect calls `changeLanguage()` with no argument. Detector caching is off (`caches: []`). Only explicit choices are persisted, via `setLanguage(lng)` from `@/i18n`; the language selector must use it.
 - `locales/en.json` is the canonical key set: add keys there first. Keys are typed via `i18next.d.ts`. Keys from DESIGN.md §8 (`nav.*`, `filter.*`, `theme.toggle`, `language`). Technology labels (`TV`, `DAB+`, `AM-MW`, `FM`) are the same in both languages but still go through i18n. No hard-coded user-visible strings. Keep `<html lang>` in sync.
 - Language selector: segmented ES|EN control per DESIGN.md §6.5.
+
+## SEO
+
+- One URL serves both languages, and **Spanish is the indexed language**: the prerendered HTML is Spanish (`lng: 'es'`), so crawlers and link-preview scrapers see Spanish. There is no hreflang, because it needs a separate URL per language.
+- `app/lib/site.ts`: `SITE_URL` (`https://spainantennas.miguelcolmenero.net`, no trailing slash). It has no imports, because `scripts/generate-sitemap.ts` imports it under plain Node (hence `allowImportingTsExtensions` + `noEmit` in tsconfig).
+- `app/lib/seo.ts`:
+  - `buildMeta({ path, title, description, imageAlt })`: title, description, canonical (`SITE_URL + path`), Open Graph (`og:locale es_ES`, alternate `en_GB`, `og:image` = `/og-image.png` at 1200×630) and Twitter `summary_large_image`.
+  - `websiteJsonLd(description)`: schema.org `WebSite`, on `/` only.
+  - `preconnectLinks(apiBaseUrl)`: preconnects to the API origin and `https://api.mapbox.com`, exported as `links` from `root.tsx`. An empty or invalid API URL skips its hint.
+  - Strings come in already translated, so `seo.ts` has no i18n.
+- Page `meta` functions read `seo.*` keys with `i18next.t` from `@/i18n`. They resolve to Spanish at prerender and to the active language on the client. `<Meta />` re-renders with the root `Layout` on a language change, so `document.title` follows it.
+- Map and About use `buildMeta`. NotFound sets only title, description and `robots: noindex`, with no canonical or social tags.
+- The map page has a `<noscript>` notice (`seo.noscript`, linking `/about`). Do not add hidden text for crawlers.
+- `public/robots.txt` allows everything and points to the sitemap. The sitemap lists only indexable paths (`/`, `/about`): query variants share their path's canonical.
+- `site.webmanifest` is in Spanish (`lang: "es"`).
+- The server must return status 404 for unknown paths and serve `/about` with no redirect to `/about/`, matching the canonical.
 
 ## Data (backend facts)
 
@@ -117,4 +134,4 @@ Node >=26, pnpm 12 (`packageManager` pinned). Vite, React 19, React Router (fram
 ## Delivery
 
 - Dockerfile (node build, then `nginx:stable-alpine` serving `dist/client`) + `nginx.conf` (SPA fallback, `/404.html`, immutable `/assets/`). `.github/workflows/CI.yml` runs `pnpm verify`. `deploy.yml` does an S3 sync + CloudFront invalidation. Dependabot is grouped as in eurofuels.
-- `public/`: `sw.js` (passthrough), `site.webmanifest`, `icons/` (favicons, apple-touch-icon, `web-app-manifest-*` for `purpose: any`, padded `maskable-*` for `purpose: maskable`, source `spainantennas-icon.svg`), `robots.txt`, a generated `sitemap.xml`.
+- `public/`: `sw.js` (passthrough), `site.webmanifest`, `icons/` (favicons, apple-touch-icon, `web-app-manifest-*` for `purpose: any`, padded `maskable-*` for `purpose: maskable`, source `spainantennas-icon.svg`), `robots.txt`, a generated `sitemap.xml`, `og-image.png` (social card, source `og-image.svg`).
