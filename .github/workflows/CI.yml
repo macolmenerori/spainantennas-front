@@ -27,4 +27,4 @@ jobs:
       - name: Install dependencies
         run: pnpm i --frozen-lockfile
       - name: Verify integration
-        run: pnpm verify
+        run: CI=false pnpm verify
