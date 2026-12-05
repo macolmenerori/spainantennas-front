@@ -1,0 +1,49 @@
+version: 2
+updates:
+  - package-ecosystem: 'npm'
+    directory: '/'
+    schedule:
+      interval: 'weekly'
+      day: 'friday'
+      time: '08:00'
+      timezone: 'Europe/Madrid'
+    open-pull-requests-limit: 10
+    cooldown:
+      default-days: 1
+    commit-message:
+      prefix: fix
+      prefix-development: chore
+      include: scope
+    labels:
+      - 'dependencies'
+    groups:
+      react-router-ecosystem:
+        patterns:
+          - 'react-router'
+          - '@react-router/*'
+      mapbox-ecosystem:
+        patterns:
+          - 'mapbox*'
+          - '@mapbox/*'
+          - 'react-map-gl'
+      i18n-ecosystem:
+        patterns:
+          - 'i18next*'
+          - 'react-i18next*'
+      react-ecosystem:
+        patterns:
+          - 'react*'
+          - '@types/react*'
+      mui-ecosystem:
+        patterns:
+          - '@mui/*'
+          - '@emotion/*'
+      testing-ecosystem:
+        patterns:
+          - '@testing-library/*'
+          - 'vitest*'
+      build-tools:
+        patterns:
+          - 'vite*'
+          - '@vitejs*'
+          - 'typescript'
