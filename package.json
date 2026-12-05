@@ -18,7 +18,8 @@
     "types": "react-router typegen && tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",
-    "verify": "pnpm audit --prod && pnpm lint && pnpm prettify && pnpm types && pnpm test && pnpm build"
+    "verify": "pnpm audit --prod && pnpm lint && pnpm prettify && pnpm types && pnpm test && pnpm build",
+    "release": "node scripts/release.ts"
   },
   "dependencies": {
     "@datadog/browser-rum": "^7.19.0",
