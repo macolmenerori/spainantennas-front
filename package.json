@@ -8,7 +8,7 @@
     "node": ">=26.0.0"
   },
   "type": "module",
-  "packageManager": "pnpm@12.23.0",
+  "packageManager": "pnpm@12.26.0",
   "scripts": {
     "dev": "react-router dev",
     "generate:sitemap": "node scripts/generate-sitemap.ts",
@@ -21,6 +21,8 @@
     "verify": "pnpm audit --prod && pnpm lint && pnpm prettify && pnpm types && pnpm test && pnpm build"
   },
   "dependencies": {
+    "@datadog/browser-rum": "^7.19.0",
+    "@datadog/browser-rum-react": "^7.19.0",
     "@emotion/react": "^11.14.0",
     "@emotion/styled": "^11.14.1",
     "@fontsource/michroma": "^5.3.0",

@@ -1,16 +1,36 @@
 # spainantennas-front
 
+Frontend of the _spainantennas_ project: an interactive map of radio, TV and DAB antenna sites in Spain, built with React and Mapbox. Try it live at [spainantennas.miguelcolmenero.net](https://spainantennas.miguelcolmenero.net). The data comes from the [spainantennas-back](https://github.com/macolmenerori/spainantennas-back) API.
+
 ## Features
 
-TBD
+- **Antenna map**: clustered Mapbox map of every antenna site in Spain. Filter by technology (TV, DAB+, AM-MW, FM) and show only active sites or all of them. Filters are kept in the URL, so filtered views can be shared as links.
+- **Site details**: click a marker to see each site on that spot: operator, status, coordinates, altitude, a table of its transmitters (frequency, station, broadcaster) and the data source. It opens as a popup on desktop and as a bottom sheet on mobile.
 
 ## Tech Stack
 
-TBD
+- **Framework**: React 19, React Router 8 (framework mode, prerendered SPA), Vite 8, TypeScript
+- **UI**: MUI + Emotion, Fontsource, lucide-react
+- **Map**: Mapbox GL JS v3 via react-map-gl
+- **Data fetching**: SWR
+- **i18n**: i18next + react-i18next
+- **Testing**: Vitest, Testing Library, MSW
+- **Tooling**: ESLint, Prettier, pnpm
+- **Delivery**: Docker, Nginx, GitHub Actions
 
 ## Requirements
 
-TBD
+| Dependency | Version   |
+| ---------- | --------- |
+| Node.js    | >= 26.0.0 |
+| pnpm       | 12        |
+
+pnpm is pinned in the `packageManager` field of `package.json` and can be enabled with corepack.
+
+You also need:
+
+- A running [spainantennas-back](https://github.com/macolmenerori/spainantennas-back) instance, reachable from the browser.
+- A Mapbox public token (`pk.…`), from your [Mapbox account](https://account.mapbox.com/access-tokens/).
 
 ## Set up and running
 
@@ -63,26 +83,26 @@ Before building, make sure a `.env` file exists at the project root (see [Config
 
 1. Set up and configure [spainantennas-back](https://github.com/macolmenerori/spainantennas-back) project
 
-```bash
-# Build the backend image
-docker build -t spainantennas-back:latest .
+   ```bash
+   # Build the backend image
+   docker build -t spainantennas-back:latest .
 
-# Create spainantennas network for API communication
-docker network create spainantennas-network
+   # Create spainantennas network for API communication
+   docker network create spainantennas-network
 
-# Run it (port 8083 is exposed by the container)
-docker run --network spainantennas-network -p 8083:8083 --name spainantennas-back spainantennas-back
-```
+   # Run it (port 8083 is exposed by the container)
+   docker run --network spainantennas-network -p 8083:8083 --name spainantennas-back spainantennas-back
+   ```
 
 2. Set up and configure this project
 
-```bash
-# Build the frontend image
-docker build -t spainantennas-front:latest .
+   ```bash
+   # Build the frontend image
+   docker build -t spainantennas-front:latest .
 
-# Run it
-docker run --network spainantennas-network -p 80:80 --name spainantennas-front spainantennas-front
-```
+   # Run it
+   docker run --network spainantennas-network -p 80:80 --name spainantennas-front spainantennas-front
+   ```
 
 The application will be available at `http://localhost`
 
@@ -92,44 +112,107 @@ The application will be available at `http://localhost`
 
 1. Clone the repository:
 
-```bash
-git clone https://github.com/macolmenerori/spainantennas-front.git
-cd spainantennas-front
-```
+   ```bash
+   git clone https://github.com/macolmenerori/spainantennas-front.git
+   cd spainantennas-front
+   ```
 
 2. Enable pnpm via corepack (if not already):
 
-```bash
-corepack enable
-```
+   ```bash
+   corepack enable
+   ```
 
 3. Install dependencies:
 
-```bash
-pnpm install
-```
+   ```bash
+   pnpm install
+   ```
 
-4. Create a `.env` file in the project root (see [Configuration](#configuration)).
+4. Create a `.env` file in the project root and fill it in (see [Configuration](#configuration)):
+
+   ```bash
+   cp .env.example .env
+   ```
 
 5. Start the development server:
 
-```bash
-pnpm dev
-```
+   ```bash
+   pnpm dev
+   ```
 
 The application will be available at `http://localhost:3000`.
 
 ## Configuration
 
-TBD
+The app reads its settings from a `.env` file at the project root. Create it from the example:
+
+```bash
+cp .env.example .env
+```
+
+| Variable            | Description                                                                                        | Example                 |
+| ------------------- | -------------------------------------------------------------------------------------------------- | ----------------------- |
+| `VITE_API_BASE_URL` | Host of the spainantennas-back API. Host only: the app adds the `/api/v1` prefix, so do not add it | `http://localhost:8083` |
+| `VITE_MAPBOX_TOKEN` | Mapbox public access token                                                                         | `pk.…`                  |
+
+> `VITE_*` variables are baked into the bundle at build time by Vite. After changing them, restart `pnpm dev` or rebuild (including the Docker image).
 
 ## Available Scripts
 
-TBD
+| Script                  | What it does                                                                             |
+| ----------------------- | ---------------------------------------------------------------------------------------- |
+| `pnpm dev`              | Starts the development server on `http://localhost:3000`                                 |
+| `pnpm build`            | Generates the sitemap, then builds the prerendered app into `dist/client`                |
+| `pnpm generate:sitemap` | Writes `public/sitemap.xml`                                                              |
+| `pnpm lint`             | Runs ESLint with auto-fix on `app/`                                                      |
+| `pnpm prettify`         | Formats `app/` with Prettier                                                             |
+| `pnpm types`            | Generates the React Router route types and type-checks without emitting (`tsc --noEmit`) |
+| `pnpm test`             | Runs the Vitest suite once                                                               |
+| `pnpm test:watch`       | Runs Vitest in watch mode                                                                |
+| `pnpm verify`           | Runs audit, lint, prettify, types, test and build in sequence                            |
 
 ## Project Structure
 
-TBD
+```text
+spainantennas-front/
+├── app/
+│   ├── components/        # UI components, one folder per component with its tests
+│   ├── hooks/             # Data fetching (SWR) and URL filter hooks
+│   ├── i18n/              # i18next setup and en/es translations
+│   ├── lib/               # API fetcher and types, technologies, map layers, formatters, SEO
+│   ├── pages/             # Route modules: map, about and 404 pages
+│   ├── test/              # Test setup, render helpers and MSW mocks
+│   ├── types/             # Ambient type declarations
+│   ├── ui/                # MUI theme and theme mode provider
+│   ├── root.tsx           # HTML shell and app-wide providers
+│   └── routes.ts          # Route definitions
+├── public/                # Static assets: icons, web manifest, robots.txt, sitemap, social image
+├── scripts/               # Build scripts (sitemap generation)
+├── docker/                # Docker Compose demo of the whole stack
+├── .github/workflows/     # CI and deployment pipelines
+├── Dockerfile             # Production image (Node build + Nginx)
+├── nginx.conf             # Nginx config for serving the static build
+└── react-router.config.ts # React Router config (SPA mode, prerendered routes)
+```
+
+## CI and deployment
+
+The **CI** workflow (`.github/workflows/CI.yml`) runs on every push and pull request targeting `master`. It installs dependencies and runs `pnpm verify`.
+
+The **Deployment** workflow (`.github/workflows/deploy.yml`) is started manually. It builds the app, syncs `dist/client` to an S3 bucket and invalidates the CloudFront cache.
+
+The workflows read these GitHub Actions secrets and variables:
+
+| Name                             | Type     | Used by    |
+| -------------------------------- | -------- | ---------- |
+| `VITE_API_BASE_URL`              | Variable | CI, Deploy |
+| `VITE_MAPBOX_TOKEN`              | Secret   | CI, Deploy |
+| `AWS_S3_BUCKET`                  | Secret   | Deploy     |
+| `AWS_ACCESS_KEY_ID`              | Secret   | Deploy     |
+| `AWS_SECRET_ACCESS_KEY`          | Secret   | Deploy     |
+| `AWS_REGION`                     | Secret   | Deploy     |
+| `AWS_CLOUDFRONT_DISTRIBUTION_ID` | Secret   | Deploy     |
 
 ## License
 

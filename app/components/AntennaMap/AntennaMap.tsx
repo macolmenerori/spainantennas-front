@@ -1,6 +1,7 @@
 import React, { Component, lazy, Suspense, useState, useSyncExternalStore } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { addReactError } from '@datadog/browser-rum-react';
 import Box from '@mui/material/Box';
 
 import { useActiveOnlyFilter } from '@/hooks/useActiveOnlyFilter';
@@ -39,7 +40,8 @@ interface MapErrorBoundaryProps {
 
 /**
  * Catches render-time failures of the lazy map (e.g. its chunk failed to download)
- * and reports them. Error boundaries can only be class components.
+ * and reports them, to the parent and to Datadog RUM (a no-op until RUM has started).
+ * Error boundaries can only be class components.
  */
 class MapErrorBoundary extends Component<MapErrorBoundaryProps, { failed: boolean }> {
   override state = { failed: false };
@@ -48,7 +50,8 @@ class MapErrorBoundary extends Component<MapErrorBoundaryProps, { failed: boolea
     return { failed: true };
   }
 
-  override componentDidCatch(error: Error): void {
+  override componentDidCatch(error: Error, info: React.ErrorInfo): void {
+    addReactError(error, info);
     this.props.onError(error);
   }
 
