@@ -1,7 +1,5 @@
 /// <reference types="vite/client" />
 
-// TODO: add the Datadog RUM vars once Datadog is installed.
-
 declare const __APP_VERSION__: string;
 
 interface ImportMetaEnv {

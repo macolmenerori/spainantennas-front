@@ -6,7 +6,7 @@ SpainAntennas front: React + TypeScript SPA showing radio, TV and DAB antenna si
 
 ## Stack
 
-Node >=26, pnpm 12 (`packageManager` pinned). Vite, React 19, React Router (framework mode), MUI + Emotion, i18next + react-i18next + i18next-browser-languagedetector, SWR, react-map-gl (`react-map-gl/mapbox`) over mapbox-gl v3, Fontsource, `@macolmenerori/component-library` (ThemeSwitch), Datadog browser RUM, react-cookie-consent. Tests: Vitest + jsdom + Testing Library + MSW. Lint: ESLint flat config + Prettier (same configs as eurofuels).
+Node >=26, pnpm 12 (`packageManager` pinned). Vite, React 19, React Router (framework mode), MUI + Emotion, i18next + react-i18next + i18next-browser-languagedetector, SWR, react-map-gl (`react-map-gl/mapbox`) over mapbox-gl v3, Fontsource, `@macolmenerori/component-library` (ThemeSwitch), Datadog browser RUM (`@datadog/browser-rum` + `@datadog/browser-rum-react`), react-cookie-consent. Tests: Vitest + jsdom + Testing Library + MSW. Lint: ESLint flat config + Prettier (same configs as eurofuels).
 
 ## Commands
 
@@ -25,7 +25,7 @@ Node >=26, pnpm 12 (`packageManager` pinned). Vite, React 19, React Router (fram
 
 - `VITE_API_BASE_URL`: the API host only, e.g. `http://localhost:8083`. The code adds the version prefix (`API_V1` in `app/lib/fetcher.ts`), so a future v2 can sit next to v1 and endpoints can move one at a time. Never put `/api/v1` in the env value.
 - `VITE_MAPBOX_TOKEN`
-- Datadog RUM vars (same names as eurofuels)
+- Datadog RUM has no env vars: its application id, client token and remote configuration id are public, so they are hardcoded in `app/lib/datadog.ts` (as in eurofuels). `initDatadogRum()` runs from `entry.client.tsx` only when `import.meta.env.PROD`, with `env: 'prod'`, `reactPlugin({ router: false })` (Datadog's router wrappers do not cover framework mode; automatic view tracking gives one view per path) and no `allowedTracingUrls` (the backend has no APM).
 
 ## Architecture
 
@@ -112,7 +112,7 @@ Node >=26, pnpm 12 (`packageManager` pinned). Vite, React 19, React Router (fram
   - It applies a 2px backdrop blur, shows a centered spinner and catches pointer events. The map wrapper is `inert` meanwhile.
   - The data selector stays above it and usable.
 - Error card: `MapErrorCard` takes a `message`.
-  - Map failure (`map.error`): the map is unmounted and Retry remounts it (and refetches failed data).
+  - Map failure (`map.error`): the map is unmounted and Retry remounts it (and refetches failed data). Render crashes caught by `MapErrorBoundary` are also reported to Datadog with `addReactError`.
   - Data failure of any checked technology (`map.dataError`): the map stays mounted and `inert` under the card, and Retry refetches only the failed technologies.
 - Details: clicking or tapping an unclustered marker opens `PlacementDetails` (DESIGN.md §6.11), a child of `<Map>` in `MapView`.
   - Hit test: `queryRenderedFeatures` on the point layer in a ±12px box around the click (markers are far below a 44px target). Take the spot nearest the click and every placement on exactly that spot. Placements often share exact coordinates (807 placements on 350 spots, up to 10 per spot) and clustering never separates them. Dedupe the ids (max 100). Exact coordinates come from the `/map` features, by id.

@@ -1,6 +1,7 @@
 import React from 'react';
 import { useLocation } from 'react-router';
 
+import { addReactError } from '@datadog/browser-rum-react';
 import { delay, http, HttpResponse } from 'msw';
 
 import type { MapViewProps } from '@/components/AntennaMap/MapView/MapView';
@@ -13,9 +14,10 @@ import { AntennaMap } from './AntennaMap';
 
 // The real MapView needs mapbox-gl (WebGL). This stand-in lets tests drive its
 // load and error callbacks, counts mounts to check Retry remounts it, and keeps the
-// data props it last received.
+// data props it last received. `throwOnRender` makes it crash, to hit the error boundary.
 const mocks = vi.hoisted(() => ({
   mounts: 0,
+  throwOnRender: false,
   props: undefined as Pick<MapViewProps, 'points' | 'technologies' | 'activeOnly'> | undefined
 }));
 
@@ -23,6 +25,7 @@ vi.mock('@/components/AntennaMap/MapView/MapView', async () => {
   const React = await import('react');
   return {
     default: function MapView({ points, technologies, activeOnly, onLoad, onError }: MapViewProps) {
+      if (mocks.throwOnRender) throw new Error('chunk failed');
       mocks.props = { points, technologies, activeOnly };
       React.useEffect(() => {
         mocks.mounts += 1;
@@ -37,6 +40,8 @@ vi.mock('@/components/AntennaMap/MapView/MapView', async () => {
   };
 });
 
+vi.mock('@datadog/browser-rum-react', () => ({ addReactError: vi.fn() }));
+
 function CurrentSearch(): React.JSX.Element {
   return <output data-testid="search">{useLocation().search}</output>;
 }
@@ -49,6 +54,7 @@ function mockMap(resolver: () => Promise<Response> | Response): void {
 describe('AntennaMap', () => {
   beforeEach(() => {
     mocks.mounts = 0;
+    mocks.throwOnRender = false;
     mocks.props = undefined;
     vi.stubEnv('VITE_MAPBOX_TOKEN', 'test-token');
   });
@@ -121,6 +127,19 @@ describe('AntennaMap', () => {
     expect(screen.getByRole('progressbar')).toBeInTheDocument();
     expect(await screen.findByTestId('map-view')).toBeInTheDocument();
     expect(mocks.mounts).toBe(2);
+    consoleError.mockRestore();
+  });
+
+  it('reports a map render crash to Datadog and shows the error card', async () => {
+    const consoleError = vi.spyOn(console, 'error').mockImplementation(() => {});
+    mocks.throwOnRender = true;
+    render(<AntennaMap />);
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('The map could not be loaded.');
+    expect(addReactError).toHaveBeenCalledWith(
+      expect.objectContaining({ message: 'chunk failed' }),
+      expect.objectContaining({ componentStack: expect.any(String) })
+    );
     consoleError.mockRestore();
   });
 
