@@ -1,0 +1,3 @@
+minimumReleaseAgeExclude:
+  - '@macolmenerori/component-library@1.6.0'
+  - msw@3.0.9
