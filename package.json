@@ -33,7 +33,7 @@
     "i18next": "^27.2.11",
     "i18next-browser-languagedetector": "^8.3.1",
     "isbot": "^5.2.5",
-    "lucide-react": "^1.87.0",
+    "lucide-react": "^1.89.0",
     "mapbox-gl": "^3.36.1",
     "react": "^19.3.1",
     "react-cookie-consent": "^10.0.2",
