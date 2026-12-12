@@ -22,7 +22,7 @@
     "release": "node scripts/release.ts"
   },
   "dependencies": {
-    "@datadog/browser-rum": "^7.19.0",
+    "@datadog/browser-rum": "^7.20.0",
     "@datadog/browser-rum-react": "^7.19.0",
     "@emotion/react": "^11.14.0",
     "@emotion/styled": "^11.14.1",
