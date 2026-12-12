@@ -21,6 +21,9 @@ updates:
         patterns:
           - 'react-router'
           - '@react-router/*'
+      datadog-ecosystem:
+        patterns:
+          - '@datadog/*'
       mapbox-ecosystem:
         patterns:
           - 'mapbox*'
