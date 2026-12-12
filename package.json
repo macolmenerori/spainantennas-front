@@ -30,7 +30,7 @@
     "@fontsource/saira": "^5.3.1",
     "@macolmenerori/component-library": "^1.6.0",
     "@mui/material": "^9.6.0",
-    "i18next": "^27.2.11",
+    "i18next": "^27.2.12",
     "i18next-browser-languagedetector": "^8.3.1",
     "isbot": "^5.2.5",
     "lucide-react": "^1.89.0",
