@@ -186,11 +186,11 @@ importers:
   .:
     dependencies:
       '@datadog/browser-rum':
-        specifier: ^7.20.0
-        version: 7.20.0
+        specifier: ^7.22.0
+        version: 7.22.0
       '@datadog/browser-rum-react':
-        specifier: ^7.20.0
-        version: 7.20.0(@datadog/browser-rum@7.20.0)(react-router@8.5.5(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)
+        specifier: ^7.22.0
+        version: 7.22.0(@datadog/browser-rum@7.22.0)(react-router@8.5.5(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)
       '@emotion/react':
         specifier: ^11.14.0
         version: 11.14.0(@types/react@19.3.4)(react@19.3.1)
@@ -401,14 +401,14 @@ packages:
   '@cacheable/utils@2.5.0':
     resolution: {integrity: sha512-buipgOVDkkPXNR5+xBpDw7Zk2n1EvU7qBJCNUcL7rhQ//kfpOXPAvQ511Os0vpLYJ1pZnvudNytkQt2hst3wqA==}
 
-  '@datadog/browser-core@7.20.0':
-    resolution: {integrity: sha512-sBX6cKSgVCeoGaHWcnUh1JgHC4NE422fvsKainGYqFRbL0BOK8By6Az8soDCuDkq87zm2XgzyYyzKyQaMibYaQ==}
+  '@datadog/browser-core@7.22.0':
+    resolution: {integrity: sha512-j6uOoNyubyU4YQI7klC3TjIEJpsxK9oQmJR6EUzM5BoV/8zw+CCDCb5JwqiEyhYYGF4ZWRRQOV0tEpGqU2Sdyg==}
 
-  '@datadog/browser-rum-core@7.20.0':
-    resolution: {integrity: sha512-A6MZayD0KaGkpii9K9vyKdTj2f/ZNMJo9w22ZXoPBQjTQUBtIuQyOU7+IWYgidzEpRZ7W+NND+tDs2B4wApl4A==}
+  '@datadog/browser-rum-core@7.22.0':
+    resolution: {integrity: sha512-afLxn7fOKuN7subcbHqJTwh9rpgOXxDMX5oOPckakfo/OjzqGcC74WKt77oQ++THGNj/Gh7IL4w0oS3pdkHEwA==}
 
-  '@datadog/browser-rum-react@7.20.0':
-    resolution: {integrity: sha512-1h4JJZ9EdQdaETEnESbSQP3T53MRxnwQ+oueuTpW9sGZedV/BcjEiGcIJ8MqrdjFZF0T0oZaWYkfUnYNy8jpAg==}
+  '@datadog/browser-rum-react@7.22.0':
+    resolution: {integrity: sha512-79hUOopfLlPp9uq+02JTJZh5nX+394dD64jujoS4Dw55pRu3lDQB0Ix/hHpO1OYYu1yeWJZE4bjqXQv0hO90Gg==}
     peerDependencies:
       '@datadog/browser-rum': '*'
       '@datadog/browser-rum-slim': '*'
@@ -430,16 +430,16 @@ packages:
       react-router-dom:
         optional: true
 
-  '@datadog/browser-rum@7.20.0':
-    resolution: {integrity: sha512-JaktdAwYIRqxP9n5XqqjtvIlT1WfQsV4SiLTeqCu/8L6r3kpWBQvIbeUHXNacpLPIwWT+w7/y3cyDhi85q4m7w==}
+  '@datadog/browser-rum@7.22.0':
+    resolution: {integrity: sha512-BoW2aPLgGvZlA1Rr3teuxZ1dH8Vfh29/huPItl6+aLf730VGpk3/+ihBAsLjE86GOXP46XlQ8b+UQCSHnuwOmQ==}
     peerDependencies:
-      '@datadog/browser-logs': 7.20.0
+      '@datadog/browser-logs': 7.22.0
     peerDependenciesMeta:
       '@datadog/browser-logs':
         optional: true
 
-  '@datadog/js-core@0.0.24':
-    resolution: {integrity: sha512-dHEafHWiP+mALA4koJtl+rsHDhFAvI8QGbt2KjZ5VaoRH4hjGZ1ID1PLTxjeKmUa2APoLR3LbgaHOehBQLuxjQ==}
+  '@datadog/js-core@0.0.26':
+    resolution: {integrity: sha512-4tJ7v5oMF+LE122sP5xjikG0DS9HTHElwvPnqnVfdJR+jYvLbCy4BAa5wrbxZ/OuOSU3lT8q5qrFbkpWTnKj4w==}
 
   '@dual-bundle/import-meta-resolve@4.2.1':
     resolution: {integrity: sha512-id+7YRUgoUX6CgV0DtuhirQWodeeA7Lf4i2x71JS/vtA5pRb/hIGWlw+G6MeXvsM+MXrz0VAydTGElX1rAfgPg==}
@@ -3087,32 +3087,32 @@ snapshots:
       hashery: 1.5.1
       keyv: 5.6.0
 
-  '@datadog/browser-core@7.20.0':
+  '@datadog/browser-core@7.22.0':
     dependencies:
-      '@datadog/js-core': 0.0.24
+      '@datadog/js-core': 0.0.26
 
-  '@datadog/browser-rum-core@7.20.0':
+  '@datadog/browser-rum-core@7.22.0':
     dependencies:
-      '@datadog/browser-core': 7.20.0
-      '@datadog/js-core': 0.0.24
+      '@datadog/browser-core': 7.22.0
+      '@datadog/js-core': 0.0.26
 
-  '@datadog/browser-rum-react@7.20.0(@datadog/browser-rum@7.20.0)(react-router@8.5.5(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)':
+  '@datadog/browser-rum-react@7.22.0(@datadog/browser-rum@7.22.0)(react-router@8.5.5(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)':
     dependencies:
-      '@datadog/browser-core': 7.20.0
-      '@datadog/browser-rum-core': 7.20.0
-      '@datadog/js-core': 0.0.24
+      '@datadog/browser-core': 7.22.0
+      '@datadog/browser-rum-core': 7.22.0
+      '@datadog/js-core': 0.0.26
     optionalDependencies:
-      '@datadog/browser-rum': 7.20.0
+      '@datadog/browser-rum': 7.22.0
       react: 19.3.1
       react-router: 8.5.5(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
 
-  '@datadog/browser-rum@7.20.0':
+  '@datadog/browser-rum@7.22.0':
     dependencies:
-      '@datadog/browser-core': 7.20.0
-      '@datadog/browser-rum-core': 7.20.0
-      '@datadog/js-core': 0.0.24
+      '@datadog/browser-core': 7.22.0
+      '@datadog/browser-rum-core': 7.22.0
+      '@datadog/js-core': 0.0.26
 
-  '@datadog/js-core@0.0.24': {}
+  '@datadog/js-core@0.0.26': {}
 
   '@dual-bundle/import-meta-resolve@4.2.1': {}
 

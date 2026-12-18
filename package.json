@@ -22,8 +22,8 @@
     "release": "node scripts/release.ts"
   },
   "dependencies": {
-    "@datadog/browser-rum": "^7.20.0",
-    "@datadog/browser-rum-react": "^7.20.0",
+    "@datadog/browser-rum": "^7.22.0",
+    "@datadog/browser-rum-react": "^7.22.0",
     "@emotion/react": "^11.14.0",
     "@emotion/styled": "^11.14.1",
     "@fontsource/michroma": "^5.3.1",
