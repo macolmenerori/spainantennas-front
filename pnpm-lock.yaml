@@ -216,8 +216,8 @@ importers:
         specifier: ^8.3.2
         version: 8.3.2
       isbot:
-        specifier: ^5.2.5
-        version: 5.2.5
+        specifier: ^5.2.7
+        version: 5.2.7
       lucide-react:
         specifier: ^1.90.0
         version: 1.90.0(@types/react@19.3.4)(react@19.3.1)
@@ -1997,8 +1997,8 @@ packages:
   isarray@2.0.5:
     resolution: {integrity: sha512-xHjhDr3cNBK0BzdUJSPXZntQUx/mwMS5Rw4A7lPJ90XGAO6ISP/ePDNuo0vhqOZU+UD5JoodwCAAoZQd3FeAKw==}
 
-  isbot@5.2.5:
-    resolution: {integrity: sha512-gspMa/NLiRYqjwiqbvtnUdqNTkeERrELY3L8ZmVmpqiX0k28zyu9mrMYNNQACbhUhIVaD4kVlTmoCIb0/9FUFA==}
+  isbot@5.2.7:
+    resolution: {integrity: sha512-NrqLx09TSh8AjMhSH145yKBmOGHYLmy6KHkS4nQxQvT59CTYyiLYvCGksidlBgnUYZBdCY2bbwKJD6eZ0J/XVw==}
     engines: {node: '>=18'}
 
   isexe@2.0.0:
@@ -3515,7 +3515,7 @@ snapshots:
       dedent: 1.7.2(babel-plugin-macros@3.1.0)
       es-module-lexer: 2.3.2
       exit-hook: 5.1.0
-      isbot: 5.2.5
+      isbot: 5.2.7
       jsesc: 3.1.0
       lodash: 4.18.1
       p-map: 7.1.1
@@ -4768,7 +4768,7 @@ snapshots:
 
   isarray@2.0.5: {}
 
-  isbot@5.2.5: {}
+  isbot@5.2.7: {}
 
   isexe@2.0.0: {}
 
