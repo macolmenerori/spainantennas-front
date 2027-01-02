@@ -201,8 +201,8 @@ importers:
         specifier: ^5.3.1
         version: 5.3.1
       '@fontsource/saira':
-        specifier: ^5.3.1
-        version: 5.3.1
+        specifier: ^6.0.2
+        version: 6.0.2
       '@macolmenerori/component-library':
         specifier: ^1.6.0
         version: 1.6.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -619,8 +619,8 @@ packages:
   '@fontsource/michroma@5.3.1':
     resolution: {integrity: sha512-02TsooD/EBlsHUoYR2XUrr3oyAivHKzzOtf9oF1p6qAtjY6PbwlMzNZ1FysB6GO8Ze7DKu7UK4zrm+DUuLt3KQ==}
 
-  '@fontsource/saira@5.3.1':
-    resolution: {integrity: sha512-hT5eP/0kSQH+U/XYuUjPgPGTy8fYb3T0wKRFQUdkrPOXxwm73QPaBTt/DYVay/OehS6oUv7vKg3jmfcLzeXxZg==}
+  '@fontsource/saira@6.0.2':
+    resolution: {integrity: sha512-jxXh5mdH/avpNp0SZadXvLjGd7rNbpAOA6NnHhaBSa4UzOQG38FjWjc+mh9knLnP2/nJbgh4O1rZ06JK85QPww==}
 
   '@humanfs/core@0.19.2':
     resolution: {integrity: sha512-UhXNm+CFMWcbChXywFwkmhqjs3PRCmcSa/hfBgLIb7oQ5HNb1wS0icWsGtSAUNgefHeI+eBrA8I1fxmbHsGdvA==}
@@ -3378,7 +3378,7 @@ snapshots:
 
   '@fontsource/michroma@5.3.1': {}
 
-  '@fontsource/saira@5.3.1': {}
+  '@fontsource/saira@6.0.2': {}
 
   '@humanfs/core@0.19.2':
     dependencies:
